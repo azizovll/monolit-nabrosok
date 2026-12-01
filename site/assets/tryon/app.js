@@ -414,7 +414,7 @@ function gridMat() {   // газонная решётка: бетонные со
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     let dmin = 9; for (const [cx, cy] of cells) { const d = (Math.abs(x - cx) + Math.abs(y - cy)) / 38; dmin = Math.min(dmin, d); for (const ox of [-W, W]) dmin = Math.min(dmin, (Math.abs(x - cx - ox) + Math.abs(y - cy)) / 38); }
     const hole = dmin < 1, edge = Math.max(0, Math.min(1, (dmin - 1) * 6)), i = (y * W + x) * 4, n = nz(x, y);
-    if (hole) { col[i] = 70 + n * 40; col[i + 1] = 110 + n * 60; col[i + 2] = 40 + n * 20; } else { const v = 168 + n * 30 - (1 - edge) * 40; col[i] = v; col[i + 1] = v - 2; col[i + 2] = v - 8; }
+    if (hole) { col[i] = 70 + n * 40; col[i + 1] = 110 + n * 60; col[i + 2] = 40 + n * 20; } else { const v = 128 + n * 26 - (1 - edge) * 34; col[i] = v; col[i + 1] = v - 1; col[i + 2] = v - 4; }   // серый бетон, как у решётки завода
     col[i + 3] = 255; nrm[i] = 128; nrm[i + 1] = 128; nrm[i + 2] = 255; nrm[i + 3] = 255;
   }
   const t = dataTex(col, W, H, true); t.repeat.set(1 / .6, 1 / .4);
@@ -460,7 +460,8 @@ let segs = [], areas = {}, kerbLen = {};
 function buildZones() {
   disposeTree(zonesG); zonesG.clear(); zoneMeshes.clear();
   rasterZones(); segs = outline();
-  areas = {}; for (let i = 0; i < RS.g.length; i++) { const v = RS.g[i]; if (v) areas[v] = (areas[v] || 0) + G * G; }
+  areas = {}; for (let i = 0; i < RS.g.length; i++) { const v = RS.g[i]; if (v) areas[v] = (areas[v] || 0) + 1; }
+  for (const k in areas) areas[k] = Math.round(areas[k] * G * G * 100) / 100;   // целые клетки 10×10 см: без накопления погрешности
   S.zones.forEach((z, idx) => { const m = mesh(zoneGeo(z, .03 + idx * .0004), zoneMat(z), false); m.userData.zone = z.id; zonesG.add(m); zoneMeshes.set(z.id, m); });
   // бордюр снаружи
   kerbLen = {}; const cw = .08, ch = .1, kg = [];
@@ -830,20 +831,22 @@ function zonePanel(z) {
   return h;
 }
 function calc() {
-  const rows = []; let total = 0;
+  const rows = [], palAgg = {}; let total = 0;
   S.zones.forEach((z, i) => { const a = areas[i + 1] || 0; if (a <= 0) return; const res = z.kind === 'grid' ? 1.05 : 1.07, m2 = a * res, pr = zPrice(z), sum = pr ? Math.round(m2 * pr / 100) * 100 : 0; total += sum;
-    const perPal = z.kind === 'pave' && FORMS[z.form] ? FORMS[z.form].m2 : 0, pal = perPal ? Math.ceil(m2 / perPal) : 0;
+    const F = FORMS[z.form], perPal = z.kind === 'pave' && F ? ((F.m2t && F.m2t[z.th]) || F.m2) : 0, pal = perPal ? Math.ceil(m2 / perPal) : 0;
+    if (perPal) { const k = z.form + '|' + z.color + '|' + z.th; palAgg[k] = palAgg[k] || { m2: 0, per: perPal }; palAgg[k].m2 += m2; }
     rows.push({ name: zoneName(z, i), what: z.kind === 'grid' ? 'Газонная решётка' : `«${(FORMS[z.form] || {}).name}» ${zColors(z)}, ${PATTERN_NAMES[z.pat].toLowerCase()}, ${z.th} мм`, m2, pr, sum, a, pal,
       split: zShare(z) ? `${(D.colors[z.color] || {}).name} ≈ ${num(m2 * (1 - zShare(z)))} м², ${(D.colors[z.color2] || {}).name} ≈ ${num(m2 * zShare(z))} м²` : '' });
     if (z.kerb && kerbLen[z.id] && D.kerbs[z.kerbType]) { const k = D.kerbs[z.kerbType], n = Math.ceil(kerbLen[z.id] / k.len), s = k.price ? n * k.price : 0; total += s; rows.push({ name: 'Бордюр: ' + zoneName(z, i), what: k.name, pcs: n, pr: k.price, sum: s }); } });
-  return { rows, total };
+  const pallets = Object.values(palAgg).reduce((s, g) => s + Math.ceil(g.m2 / g.per), 0);   // одинаковая плитка с разных площадок едет вместе
+  return { rows, total, pallets };
 }
 function sumPanel() {
   const { rows, total } = calc();
   if (!rows.length) return '<div class="to-empty">Добавьте площадку, и здесь появится смета.</div>';
-  const pals = rows.reduce((s, r) => s + (r.pal || 0), 0);
+  const pals = calc().pallets;
   let h = '<table class="to-sum">' + rows.map(r => `<tr><td>${esc(r.name)}<small>${esc(r.what)}${r.m2 ? ` · ${num(r.a)} м², с запасом ${num(r.m2)} м²${r.pal ? `, ≈ ${r.pal} ${plural(r.pal, 'поддон', 'поддона', 'поддонов')}` : ''}${r.split ? '<br>' + esc(r.split) : ''}` : ` · ${r.pcs} шт`}</small></td><td>${r.sum ? fmt(r.sum) + ' ₽' : 'по запросу'}</td></tr>`).join('') + '</table>';
-  h += `<div class="to-total"><span>Примерно, без доставки${pals ? `<small>около ${pals} ${plural(pals, 'поддона', 'поддонов', 'поддонов')} плитки</small>` : ''}</span><b>≈ ${fmt(Math.round(total / 500) * 500)} ₽</b></div>`;
+  h += `<div class="to-total"><span>Примерно, без доставки${pals ? `<small>около ${pals} ${plural(pals, 'поддона', 'поддонов', 'поддонов')} плитки</small>` : ''}</span><b>≈ ${fmt(Math.round(total / 100) * 100)} ₽</b></div>`;
   h += `<div class="to-btns"><button type="button" class="btn btn-brand" data-send>Отправить проект менеджеру</button><button type="button" class="btn btn-line" data-share>Поделиться</button><button type="button" class="btn btn-line" data-shot>Сохранить картинку</button><button type="button" class="btn btn-line" data-copy>Скопировать ссылку</button></div>`;
   h += `<p class="to-note">Запас на подрезку: 7% для плитки, 5% для решётки. Цены из каталога, точный расчёт с доставкой пришлёт менеджер.</p><p class="to-note">${esc(D.disclaimer)}</p>`;
   return h;
@@ -938,7 +941,7 @@ $$('[data-sw]').forEach(b => b.addEventListener('click', () => {
 /* плашка с ценой всегда на виду */
 function renderFoot() {
   const { total } = calc(), area = S.zones.reduce((s, z, i) => s + (areas[i + 1] || 0), 0);
-  $('[data-foot]').innerHTML = total ? `<div><small>${num(area)} м² · без доставки</small><b>≈ ${fmt(Math.round(total / 500) * 500)} ₽</b></div><button type="button" class="btn btn-brand" data-send>Отправить проект</button>` : `<div><small>Смета</small><b>Нарисуйте площадку</b></div>`;
+  $('[data-foot]').innerHTML = total ? `<div><small>${num(area)} м² · без доставки</small><b>≈ ${fmt(Math.round(total / 100) * 100)} ₽</b></div><button type="button" class="btn btn-brand" data-send>Отправить проект</button>` : `<div><small>Смета</small><b>Нарисуйте площадку</b></div>`;
 }
 $('[data-foot]').addEventListener('click', e => { if (e.target.closest('[data-send]')) sendProject(); });
 $$('.to-tools [data-shot]').forEach(b => b.addEventListener('click', saveShot));
@@ -959,7 +962,7 @@ function snapshot(maxW = 1600, list = true) {
     x.font = `500 ${ls}px Onest, Arial`;
     for (const [t, p] of mats) { const pw = p ? x.measureText(p).width : 0; let s = t; while (x.measureText(s).width > W - u * 1.2 - pw && s.length > 10) s = s.slice(0, -2); if (s !== t) s = s.trim() + '…';
       x.fillStyle = '#efe7e3'; x.textAlign = 'left'; x.fillText(s, u * .4, y); if (p) { x.textAlign = 'right'; x.fillText(p, W - u * .4, y); } y += ls * 1.35; }
-    x.font = `700 ${Math.round(ls * 1.15)}px Onest, Arial`; x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText('Итого примерно, без доставки', u * .4, y + ls * .2); x.textAlign = 'right'; x.fillText('≈ ' + fmt(Math.round(total / 500) * 500) + ' ₽', W - u * .4, y + ls * .2); x.textAlign = 'left'; y += ls * 1.8;
+    x.font = `700 ${Math.round(ls * 1.15)}px Onest, Arial`; x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText('Итого примерно, без доставки', u * .4, y + ls * .2); x.textAlign = 'right'; x.fillText('≈ ' + fmt(Math.round(total / 100) * 100) + ' ₽', W - u * .4, y + ls * .2); x.textAlign = 'left'; y += ls * 1.8;
   }
   x.fillStyle = '#d4cac5'; x.font = m.font; lines.forEach((l, i) => x.fillText(l, u * .4, y + i * fs * 1.3));
   return c;
@@ -969,7 +972,7 @@ function saveVariant() {
   const vars = LS.get('mw3d_vars') || []; if (vars.length >= 4) return;
   const pv = S.zones.filter(q => q.kind === 'pave'), forms = [...new Set(pv.map(q => (FORMS[q.form] || {}).name))], cols = [...new Set(pv.map(q => (D.colors[q.color] || {}).name))];
   const name = pv.length ? `${forms.join(' + ')}, ${cols.slice(0, 2).join(' + ')}${cols.length > 2 ? '…' : ''}` : 'Вариант ' + (vars.length + 1);
-  vars.push({ name, total: Math.round(calc().total / 500) * 500, img: thumb(), s: pack(S) });
+  vars.push({ name, total: Math.round(calc().total / 100) * 100, img: thumb(), s: pack(S) });
   if (!LS.set('mw3d_vars', vars)) { hint('Не удалось сохранить: браузер запретил хранение', 3500); return; }
   hint('Вариант сохранён. Меняйте дальше и сравнивайте', 3000); renderPanel();
 }
@@ -998,7 +1001,7 @@ function sendProject() {
   const shot = snapshot(1280).toDataURL('image/jpeg', .8);
   if (!window.mwLead) { alert('Не удалось открыть форму. Позвоните нам: ' + D.phone); return; }
   window.mwLead({ type: 'project3d', title: 'Отправить проект менеджеру', sub: 'Менеджер посмотрит проект, уточнит размеры и пришлёт точный расчёт с доставкой.',
-    product: `Проект из 3D-примерочной (${S.zones.length} ${S.zones.length === 1 ? 'площадка' : S.zones.length < 5 ? 'площадки' : 'площадок'})`, area: area.toFixed(1), total: Math.round(total / 500) * 500, project: projectText(), link: projectLink(), shot });
+    product: `Проект из 3D-примерочной (${S.zones.length} ${S.zones.length === 1 ? 'площадка' : S.zones.length < 5 ? 'площадки' : 'площадок'})`, area: area.toFixed(1), total: Math.round(total / 100) * 100, project: projectText(), link: projectLink(), shot });
 }
 
 
@@ -1177,7 +1180,7 @@ function phLoad(file) {
     phShow(true); phBar(); phLayout();
     hint(MOBILE ? 'Тяните углы к краям площадки, можно за край фото' : 'Потяните 4 угла к краям места под плитку, можно и за край фото. Колёсико мыши увеличивает фото', 6500);
   };
-  img.onerror = () => { URL.revokeObjectURL(url); hint('Не удалось открыть фото. Попробуйте JPG или PNG', 3500); };
+  img.onerror = () => { URL.revokeObjectURL(url); hint(/heic|heif/i.test(file.type + file.name) ? 'Этот браузер не открывает фото HEIC. Сделайте снимок экрана с фото или сохраните его как JPG' : 'Не удалось открыть фото. Попробуйте JPG или PNG', 5000); };
   img.src = url;
 }
 $('[data-photo]').addEventListener('click', () => PH.on ? phClose() : phOpen());

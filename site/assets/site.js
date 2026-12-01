@@ -132,7 +132,8 @@
     function calcPf() {
       var v = variant(), area = parseFloat(String($('[data-pf-area]', pf).value).replace(',', '.')) || 0, m2 = area * 1.07;
       $('[data-pf-m2]', pf).textContent = (Math.round(m2 * 10) / 10).toLocaleString('ru-RU') + ' м²';
-      $('[data-pf-pal]', pf).textContent = D.m2 ? Math.ceil(m2 / D.m2) : '—';
+      var pm = (D.m2t && D.m2t[v.t]) || D.m2;
+      $('[data-pf-pal]', pf).textContent = pm ? Math.ceil(m2 / pm) : '—';
       $('[data-pf-total]', pf).textContent = v.p ? '≈ ' + fmt(Math.round(m2 * v.p / 100) * 100) + ' ₽' : 'по запросу';
     }
     pf.addEventListener('click', function (e) {
@@ -170,12 +171,12 @@
       $('[data-c-th]', box).innerHTML = c.v.map(function (q) { return '<button type="button" data-ct="' + q.t + '" aria-pressed="' + (q.t === st.t) + '">' + q.t + ' мм</button>'; }).join('');
     }
     function calc() {
-      var f = D[st.f], c = colors()[st.c], x = v(), m2 = st.a * (1 + st.r / 100), pal = f.m2 ? Math.ceil(m2 / f.m2) : 0;
+      var f = D[st.f], c = colors()[st.c], x = v(), m2 = st.a * (1 + st.r / 100), pm = (f.m2t && f.m2t[x.t]) || f.m2, pal = pm ? Math.ceil(m2 / pm) : 0;
       $('[data-c-cname]', box).innerHTML = '<b>' + c.name + '</b> · ' + (x.p ? fmt(x.p) + ' ₽/м²' : 'цена по запросу') + ' · ' + (c.grp === 'mix' ? 'колормикс' : 'одноцветная');
       $('[data-c-m2]', box).textContent = (Math.round(m2 * 10) / 10).toLocaleString('ru-RU') + ' м²';
       $('[data-c-pal]', box).textContent = pal ? pal + ' ' + plural(pal, 'поддон', 'поддона', 'поддонов') : '—';
       $('[data-c-kg]', box).textContent = f.kg ? (Math.round(pal * f.kg / 100) / 10).toLocaleString('ru-RU') + ' т' : '—';
-      $('[data-c-total]', box).textContent = x.p ? '≈ ' + fmt(Math.round(m2 * x.p / 500) * 500) + ' ₽' : 'по запросу';
+      $('[data-c-total]', box).textContent = x.p ? '≈ ' + fmt(Math.round(m2 * x.p / 100) * 100) + ' ₽' : 'по запросу';
       return { m2: m2, x: x };
     }
     function setArea(val, from) {
@@ -196,7 +197,7 @@
     num.addEventListener('blur', function () { setArea(num.value || 1); });
     $('[data-c-lead]', box).addEventListener('click', function () {
       var r = calc(), f = D[st.f], c = colors()[st.c];
-      openLead({ type: 'calc', title: 'Точный расчёт с доставкой', form: f.name, color: c.name, thickness: r.x.t, area: st.a, total: r.x.p ? Math.round(r.m2 * r.x.p / 500) * 500 : '' });
+      openLead({ type: 'calc', title: 'Точный расчёт с доставкой', form: f.name, color: c.name, thickness: r.x.t, area: st.a, total: r.x.p ? Math.round(r.m2 * r.x.p / 100) * 100 : '' });
     });
     drawColors(); calc();
   });

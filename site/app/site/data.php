@@ -138,3 +138,12 @@ function spec_line(array $p): string {
     }
     return implode(' · ', $out);
 }
+
+/* м² на поддоне по толщине: 60 мм из карточки формы; 80 мм у «Кирпича» по прайсу завода 8,2 м²,
+   у остальных пропорционально толщине (поддон берёт примерно одинаковый объём бетона) */
+function pallet_m2_map(array $f): array {
+    $base = (float)$f['m2_per_pallet']; if ($base <= 0) return [];
+    $out = [];
+    foreach ([60, 70, 80, 100] as $t) $out[$t] = $t <= 60 ? $base : ($f['slug'] === 'kirpich' && $t === 80 ? 8.2 : round($base * 60 / $t, 1));
+    return $out;
+}

@@ -120,7 +120,7 @@ function calc_data(): array {
     foreach (forms_all() as $f) {
         $colors = array_map(fn($c) => ['slug' => $c['slug'], 'name' => $c['name'], 'grp' => $c['grp'], 'sw' => swatch_css($c['palette']),
             'v' => array_map(fn($v) => ['t' => $v['thickness'], 'p' => $v['price'], 'a' => $v['available']], $c['variants'])], form_colors((int)$f['id']));
-        $data[] = ['slug' => $f['slug'], 'name' => $f['name'], 'm2' => (float)$f['m2_per_pallet'], 'kg' => (int)$f['pallet_kg'], 'colors' => $colors];
+        $data[] = ['slug' => $f['slug'], 'name' => $f['name'], 'm2' => (float)$f['m2_per_pallet'], 'm2t' => pallet_m2_map($f), 'kg' => (int)$f['pallet_kg'], 'colors' => $colors];
     }
     return $data;
 }
@@ -151,7 +151,7 @@ function page_privacy() { return page_info('politika', 'Политика кон�
 /* 3D-примерочная: данные каталога из базы (формы, цвета, цены, бордюры, газонная решётка) */
 function tryon_data(): array {
     $forms = [];
-    foreach (forms_all() as $f) $forms[] = ['slug' => $f['slug'], 'name' => $f['name'], 'el' => jdec($f['elements']), 'm2' => (float)$f['m2_per_pallet'], 'url' => url($f['url'])];
+    foreach (forms_all() as $f) $forms[] = ['slug' => $f['slug'], 'name' => $f['name'], 'el' => jdec($f['elements']), 'm2' => (float)$f['m2_per_pallet'], 'm2t' => pallet_m2_map($f), 'url' => url($f['url'])];
     $colors = [];
     foreach (colors_all() as $c) $colors[$c['slug']] = ['name' => $c['name'], 'grp' => $c['grp'], 'pal' => jdec($c['palette'])];
     $prices = [];
