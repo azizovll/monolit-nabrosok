@@ -66,6 +66,14 @@
       <button type="button" class="tbtn" data-cv-exit>✕ Выйти</button>
     </div>
     <div class="to-hint" data-hint hidden></div>
+    <div class="to-intro" data-intro hidden>
+      <div class="to-intro-c">
+        <b>Как пользоваться</b>
+        <ol><li><i>1</i><span>Выберите форму и цвет плитки на панели <em class="to-long">справа</em><em class="to-short">ниже</em></span></li><li><i>2</i><span>Крутите участок <em class="to-long">мышью</em><em class="to-short">пальцем</em> и смотрите, как плитка смотрится у дома</span></li><li><i>3</i><span>Нажмите «Отправить проект»: менеджер посчитает с доставкой</span></li></ol>
+        <p>Можно поменять дом, забор, нарисовать свои дорожки или примерить плитку на фото своего двора.</p>
+        <button type="button" class="btn btn-brand" data-intro-ok>Понятно</button>
+      </div>
+    </div>
     <div class="to-swap" data-swap hidden>
       <button type="button" data-sw="-1" aria-label="Предыдущий цвет">‹</button>
       <span><small data-swt></small><b data-swn></b></span>
@@ -78,10 +86,10 @@
   <aside class="to-panel">
     <h1 class="to-h1">3D-примерочная брусчатки</h1>
     <div class="to-tabs" role="tablist">
-      <button type="button" role="tab" data-tab="plot" aria-selected="true">Участок</button>
+      <button type="button" role="tab" data-tab="zone" aria-selected="true">Плитка</button>
+      <button type="button" role="tab" data-tab="plot" aria-selected="false">Участок</button>
       <button type="button" role="tab" data-tab="house" aria-selected="false">Дом</button>
       <button type="button" role="tab" data-tab="fence" aria-selected="false">Забор</button>
-      <button type="button" role="tab" data-tab="zone" aria-selected="false">Плитка</button>
       <button type="button" role="tab" data-tab="sum" aria-selected="false">Смета</button>
     </div>
     <div class="to-body" data-body></div>

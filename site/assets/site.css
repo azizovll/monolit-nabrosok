@@ -637,3 +637,24 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
   .menu .menu-call{display:flex;gap:8px;margin-top:18px}.menu .menu-call .btn{flex:1;font-size:16px;font-weight:800;padding:14px 10px;border-radius:14px;justify-content:center}.menu .menu-call .btn-brand{color:#fff;border:0}.menu .menu-call .btn-line{color:var(--ink);border:2px solid var(--ink)}
 }
 .menu-call{display:none}
+
+/* примерочная: простой режим и подсказка */
+.to-step{display:flex;align-items:baseline;gap:8px;margin:18px 0 10px;font-weight:700;font-size:15px}
+.to-step:first-child{margin-top:0}
+.to-step>b{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px}
+.to-step>span{margin-left:auto;font-weight:500;font-size:13px;color:var(--soft)}
+.to-adv{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.to-adv summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--soft);list-style:none}
+.to-adv summary::before{content:"+ "}.to-adv[open] summary::before{content:"− "}
+.to-adv .to-zones{margin-top:10px}
+.to-back{border:0;background:none;padding:0 0 12px;font:600 14px var(--f);color:var(--brand);cursor:pointer}
+.to-intro{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(20,14,13,.55);padding:16px}
+.to-intro-c{background:#fff;border-radius:18px;padding:20px 22px;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.to-intro-c>b{display:block;font-size:19px;margin-bottom:10px}
+.to-intro-c ol{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14.5px;line-height:1.35}
+.to-intro-c li{display:flex;gap:10px;align-items:flex-start}
+.to-intro-c em{font-style:normal}
+.to-intro-c li>i{font-style:normal;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:13px}
+.to-intro-c p{font-size:13px;color:var(--soft);margin:12px 0 14px}
+.to-intro-c .btn{width:100%}
+@media(max-width:900px){.to-intro-c{padding:14px 16px}.to-intro-c ol{font-size:13.5px;gap:6px}.to-intro-c>b{font-size:17px;margin-bottom:6px}.to-intro-c p{margin:8px 0 10px;font-size:12.5px}.to-intro-c .btn{padding:11px}}

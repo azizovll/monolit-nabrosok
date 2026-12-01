@@ -379,7 +379,7 @@ async function genTex(job) {
   if (worker) return new Promise(res => { const id = ++wid; wcb.set(id, res); worker.postMessage({ ...job, id }); });
   const m = await import(D.paving); return m.build(job);
 }
-const paveAO = MACRO.clone(); paveAO.repeat.set(.32, .32); paveAO.needsUpdate = true;
+const paveAO = MACRO.clone(); paveAO.repeat.set(.08, .08); paveAO.needsUpdate = true;
 function avgColor(pal) { let r = 0, g = 0, b = 0, t = 0; for (const [h, w] of pal) { const n = parseInt(h.slice(1), 16); r += (n >> 16) * w; g += (n >> 8 & 255) * w; b += (n & 255) * w; t += w; } return new THREE.Color(`rgb(${r / t | 0},${g / t | 0},${b / t | 0})`); }
 const avgHex = c => '#' + avgColor((D.colors[c] || {}).pal || [['#999999', 1]]).getHexString();
 function zoneMat(z) {
@@ -447,10 +447,10 @@ function outline() {   // внешние края мощения; id = зона 
   return s;
 }
 function zoneGeo(z, y) {
-  const P = z.kind === 'grid' ? 1 : period(z.form), p = [z.x1, y, z.z1, z.x2, y, z.z1, z.x1, y, z.z2, z.x2, y, z.z2];
+  const p = [z.x1, y, z.z1, z.x2, y, z.z1, z.x1, y, z.z2, z.x2, y, z.z2];   // UV в метрах; масштаб задаёт repeat текстуры
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  const uvs = []; for (let i = 0; i < 4; i++) uvs.push(p[i * 3] / P, -p[i * 3 + 2] / P);
+  const uvs = []; for (let i = 0; i < 4; i++) uvs.push(p[i * 3], -p[i * 3 + 2]);
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
   g.setIndex([0, 2, 1, 1, 2, 3]); return g;
 }
@@ -750,9 +750,9 @@ window.addEventListener('keydown', e => {
 function delZone(id) { S.zones = S.zones.filter(z => z.id !== id); sel = null; buildZones(); commit(); renderPanel(); }
 
 /* ---------- панель ---------- */
-let tab = 'plot';
+let tab = 'zone';
 function openTab(t) { tab = t;
-  if (t === 'zone' && !(sel && sel.kind === 'zone') && S.zones.length) { sel = { kind: 'zone', id: S.zones[0].id }; updateHandles(); } $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); renderPanel(); }
+  $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); renderPanel(); }
 $$('[data-tab]').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dots = (list, cur, attr, custom) => '<div class="dots">' + list.map(([n, h]) => `<button type="button" class="dot-b" ${attr}="${h}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${h.toLowerCase() === String(cur).toLowerCase()}" style="background:${h}"></button>`).join('') + (custom ? `<label class="to-custom" title="Свой цвет"><input type="color" ${attr}-custom value="${cur}">свой</label>` : '') + '</div>';
@@ -789,10 +789,20 @@ function renderPanel() {
     html += `<div class="to-sec"><h3>Забор</h3><div class="to-cards">${Object.entries(FENCE_TYPES).map(([k, n]) => card('data-ft', k, S.fence.t, n)).join('')}</div></div>`;
     if (S.fence.t !== 'none') html += `<div class="to-sec"><div class="to-row"><b>Цвет</b><span>${esc(nameOf(FENCE_COLORS, S.fence.c))}</span></div>${dots(FENCE_COLORS, S.fence.c, 'data-fcol', true)}</div><p class="to-note">Ворота появляются сами там, где дорожка выходит к забору.</p>`;
   } else if (tab === 'zone') {
-    if (!z) html += `<div class="to-empty">Выберите площадку: нажмите на неё на участке или в списке.</div><div class="to-zones" style="margin-top:10px">${S.zones.map((q, i) => zoneRow(q, i)).join('')}</div>`;
-    else html += zonePanel(z);
+    html += z ? `<button type="button" class="to-back" data-zall-back>← Вся плитка на участке</button>` + zonePanel(z) : allPanel();
   } else if (tab === 'sum') html += sumPanel();
   body.innerHTML = html; renderFoot(); renderSwap();
+}
+function allPanel() {   // простой выбор: одна плитка на все площадки участка
+  const pv = S.zones.filter(q => q.kind === 'pave'); if (!pv.length) return '<div class="to-empty">На участке нет площадок с плиткой. Добавьте их во вкладке «Участок».</div>';
+  const z = pv[0], cols = formColors(z.form), pats = formSpec(z.form).patterns, price = zPrice(z), same = pv.every(q => q.form === z.form && q.color === z.color && q.pat === z.pat);
+  let h = `<div class="to-step"><b>1</b> Форма плитки</div><div class="to-cards">${D.forms.map(f => card('data-aform', f.slug, z.form, f.name, 'от ' + fmt(Math.min(...Object.values(D.prices[f.slug] || {}).flatMap(o => Object.values(o).filter(Boolean)))) + ' ₽/м²')).join('')}</div>`;
+  h += `<div class="to-step"><b>2</b> Цвет <span>${esc((D.colors[z.color] || {}).name || '')}${price ? ' · ' + fmt(price) + ' ₽/м²' : ''}</span></div><div class="dots">${cols.map(c => `<button type="button" class="dot-b" data-acol="${c}" title="${esc(D.colors[c].name)}" aria-label="${esc(D.colors[c].name)}" aria-pressed="${c === z.color}" style="background:${swatch(D.colors[c].pal)}"></button>`).join('')}</div>`;
+  h += `<div class="to-step"><b>3</b> Рисунок укладки</div>${seg('data-apat', pats.map(p => [p, PATTERN_NAMES[p]]), z.pat)}`;
+  if (!same) h += `<p class="to-note">Сейчас на площадках разная плитка. Выбор здесь применится ко всем.</p>`;
+  h += `<div class="to-step"><b>4</b> Готово? Смета внизу, кнопка «Отправить проект» пришлёт его менеджеру</div>`;
+  h += `<details class="to-adv"><summary>Разная плитка на площадках</summary><p class="to-note">Нажмите площадку, чтобы выбрать для неё свою плитку, кайму или второй цвет.</p><div class="to-zones">${S.zones.map((q, i) => zoneRow(q, i)).join('')}</div></details>`;
+  return h;
 }
 function zoneRow(q, i) {
   const a = areas[S.zones.indexOf(q) + 1] || 0, sw = q.kind === 'grid' ? 'repeating-conic-gradient(#9d968c 0 25%,#6e9b48 0 50%) 0 0/10px 10px' : (q.color2 ? `linear-gradient(135deg,${avgHex(q.color)} 50%,${avgHex(q.color2)} 50%)` : swatch((D.colors[q.color] || {}).pal || []));
@@ -854,6 +864,8 @@ body.addEventListener('click', e => {
   else if (d.ft) { S.fence.t = d.ft; buildFence(); redraw(); }
   else if (d.fcol) { S.fence.c = d.fcol; HM.fence.color.set(d.fcol); HM.mesh.color.set(d.fcol); redraw(false); }
   else if (z && d.zkind) { z.kind = d.zkind; if (z.kind === 'grid') z.kerb = false; fixZone(z); zones = true; }
+  else if (d.aform || d.acol || d.apat) { S.zones.filter(q => q.kind === 'pave').forEach(q => { if (d.aform) q.form = d.aform; if (d.acol) q.color = d.acol; if (d.apat) q.pat = d.apat; if (d.aform && !d.acol) { const c0 = S.zones.find(x => x.kind === 'pave').color; if (D.prices[q.form][c0]) q.color = c0; } q.color2 = ''; fixZone(q); }); zones = true; }
+  else if ('zallBack' in d) { sel = null; updateHandles(); renderPanel(); return; }
   else if (z && d.zform) { z.form = d.zform; fixZone(z); zones = true; }
   else if (z && d.zcol) { z.color = d.zcol; fixZone(z); zones = true; }
   else if (z && d.zpat) { z.pat = d.zpat; zones = true; }
@@ -1303,10 +1315,13 @@ controls.addEventListener('change', () => { if (mode === 'plan' && sel) { clearT
 if (location.search.includes('debug')) window.__toPH = Object.assign(PH, { refresh() { phMean(PQ()); phBar(); phHandles(); phDirty = true; } });
 if (location.search.includes('debug')) window.__to = { THREE, scene, camera, controls, renderer, get S() { return S; }, setMode, select, buildZones, rebuildAll, calc, zoneMeshes, ZMAT };
 
+/* ---------- подсказка при первом заходе ---------- */
+$('[data-intro]').addEventListener('click', e => { if (!e.target.closest('[data-intro-ok]') && e.target.closest('.to-intro-c')) return; $('[data-intro]').hidden = true; LS.set('mw3d_intro', 1); });
+
 /* ---------- старт ---------- */
 resize(); rebuildAll(); cam3d(true); renderPanel(); commit();
 Promise.race([Promise.all([assetsReady, new Promise(r => setTimeout(r, 300))]), new Promise(r => setTimeout(r, 12000))]).then(() => renderer.compileAsync ? renderer.compileAsync(scene, camera).catch(() => {}) : null).then(() => {
   started = true; redraw(); $('[data-loader]').classList.add('off');
   if (new URLSearchParams(location.search).get('photo')) { phOpen(); return; }
-  hint(MOBILE ? 'Крутите участок пальцем. «План»: рисовать и двигать площадки' : 'Крутите участок мышью. «План»: рисовать и двигать площадки, менять размеры', 6000);
+  if (!LS.get('mw3d_intro') && !navigator.webdriver) { $('[data-intro]').hidden = false; } else hint(MOBILE ? 'Крутите участок пальцем' : 'Крутите участок мышью, колёсико приближает', 4000);
 });
