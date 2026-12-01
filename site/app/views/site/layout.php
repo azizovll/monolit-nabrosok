@@ -25,7 +25,7 @@ $draft = setting('noindex', '1') === '1';
 <meta property="og:image" content="<?= e($meta['og_image']) ?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#8f141c">
-<link rel="icon" href="<?= e(url('assets/img/emblema.png')) ?>">
+<link rel="icon" href="<?= e(asset('assets/img/emblema.png')) ?>">
 <link rel="preload" href="<?= e(url('assets/fonts/onest-cyrillic.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(asset('assets/site.css')) ?>">
 <?php foreach ($meta['schema_json'] as $s): ?>
@@ -39,7 +39,7 @@ $draft = setting('noindex', '1') === '1';
 <header class="hdr">
   <div class="wrap hdr-in">
     <a class="logo" href="<?= e(url('/')) ?>" aria-label="Монолит-Вест, на главную">
-      <img src="<?= e(url('assets/img/emblema.png')) ?>" alt="" width="48" height="40">
+      <img src="<?= e(asset('assets/img/emblema.png')) ?>" alt="" width="65" height="40">
       <span><b>МОНОЛИТ-ВЕСТ</b><small>Брусчатка и ЖБИ · Псков</small></span>
     </a>
     <nav class="menu" id="menu" aria-label="Разделы">
@@ -68,7 +68,7 @@ $draft = setting('noindex', '1') === '1';
 <footer class="ftr">
   <div class="wrap ftr-in">
     <div>
-      <a class="logo logo-w" href="<?= e(url('/')) ?>"><img src="<?= e(url('assets/img/emblema-belaya.png')) ?>" alt="" width="44" height="36"><span><b>МОНОЛИТ-ВЕСТ</b></span></a>
+      <a class="logo logo-w" href="<?= e(url('/')) ?>"><img src="<?= e(asset('assets/img/emblema-belaya.png')) ?>" alt="" width="58" height="36"><span><b>МОНОЛИТ-ВЕСТ</b></span></a>
       <p>Производство брусчатки и ЖБИ в Пскове.<br><?= e(setting('company')) ?><?= setting('inn') ? '<br>ИНН ' . e(setting('inn')) : '' ?><?= setting('ogrn') ? ', ОГРН ' . e(setting('ogrn')) : '' ?></p>
     </div>
     <div><b>Брусчатка</b><?php foreach (forms_all() as $f): ?><a href="<?= e(url($f['url'])) ?>"><?= e($f['name']) ?></a><?php endforeach; ?><a href="<?= e(url('gazonnaya-reshetka/')) ?>">Газонная решётка</a><a href="<?= e(url('3d/')) ?>">3D-примерочная</a></div>
