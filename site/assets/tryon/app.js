@@ -134,7 +134,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#dfe8ee'); scene.fog = new THREE.FogExp2('#e3e9ec', .0095);
 const camera = new THREE.PerspectiveCamera(42, 1, .25, 500);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = .08; controls.maxPolarAngle = Math.PI / 2 - .07; controls.minDistance = 1.6; controls.maxDistance = 80;
+controls.enableDamping = true; controls.zoomToCursor = true; controls.dampingFactor = .08; controls.maxPolarAngle = Math.PI / 2 - .07; controls.minDistance = 1.6; controls.maxDistance = 80;
 const hemi = new THREE.HemisphereLight('#dfeaf6', '#6d7652', 1.1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff0db', 2.7); sun.position.set(18, 26, 22); sun.castShadow = true;
 const SM = (MOBILE || WEAK) ? 1024 : 2048; sun.shadow.mapSize.set(SM, SM); if (SOFT) renderer.shadowMap.enabled = false;
@@ -1314,7 +1314,7 @@ renderer.setAnimationLoop(t => {
   if (tween) { const k = Math.min(1, Math.max(0, (CLOCK - tween.t0) / 850)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.g0, tween.g1, e); if (k >= 1) { tween = null; updateHandles(); } dirty = true; }
   if (controls.update() || dirty) { adapt(t); renderer.render(scene, camera); dirty = false; }
 });
-controls.addEventListener('change', () => { if (mode === 'plan' && sel) { clearTimeout(controls._h); controls._h = setTimeout(updateHandles, 120); } });
+controls.addEventListener('change', () => { dirty = true; if (mode === 'plan' && sel) { clearTimeout(controls._h); controls._h = setTimeout(updateHandles, 120); } });
 if (location.search.includes('debug')) window.__toPH = Object.assign(PH, { refresh() { phMean(PQ()); phBar(); phHandles(); phDirty = true; } });
 if (location.search.includes('debug')) window.__to = { THREE, scene, camera, controls, renderer, get S() { return S; }, setMode, select, buildZones, rebuildAll, calc, zoneMeshes, ZMAT };
 
