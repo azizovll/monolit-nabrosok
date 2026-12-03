@@ -1,6 +1,6 @@
 <?php $tel = setting('phone_tel'); ?>
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="<?= e(url('assets/img/foto-1.webp')) ?>"><img src="<?= e(url('assets/img/foto-1.jpg')) ?>" alt="" width="800" height="524" fetchpriority="high"></picture></div>
+  <div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="<?= e(url('assets/img/hero-stendy.webp')) ?>"><img src="<?= e(url('assets/img/hero-stendy.jpg')) ?>" alt="" width="1280" height="750" fetchpriority="high"></picture></div>
   <div class="wrap hero-in">
     <div>
       <span class="badge"><i></i>Своё производство в Пскове · более 20 лет</span>
@@ -15,12 +15,12 @@
       </ul>
     </div>
     <div class="price-card">
-      <div class="pic"><picture><source type="image/webp" srcset="<?= e(url('assets/img/foto-4.webp')) ?>"><img src="<?= e(url('assets/img/foto-4.jpg')) ?>" alt="Брусчатка Монолит-Вест на площадке" width="800" height="524" loading="lazy"></picture><em>Цены завода</em></div>
+      <div class="pic"><picture><source type="image/webp" srcset="<?= e(url('assets/img/foto-4.webp')) ?>"><img src="<?= e(url('assets/img/foto-4.jpg')) ?>" alt="Брусчатка Монолит-Вест на площадке" width="800" height="524" loading="lazy"></picture></div>
       <div class="body">
-        <h3>Прайс на сегодня</h3>
+        <h3>Цены завода</h3>
         <?php foreach ($forms as $f): ?><a class="row" href="<?= e(url($f['url'])) ?>">Брусчатка «<?= e($f['name']) ?>»<b>от <?= number_format($f['min_price'], 0, ',', ' ') ?> ₽/м²</b></a><?php endforeach; ?>
         <?php foreach (array_slice($popular, 0, 2) as $p): ?><a class="row" href="<?= e(url($p['url'])) ?>"><?= e($p['name']) ?><b><?= $p['price'] ? number_format((int)$p['price'], 0, ',', ' ') . ' ₽' : 'по запросу' ?></b></a><?php endforeach; ?>
-        <button class="btn btn-brand btn-wide" type="button" data-lead="callback" data-title="Расчёт на мой участок">Получить расчёт на мой участок</button>
+        <button class="btn btn-line btn-wide" type="button" data-lead="callback" data-title="Расчёт на мой участок">Получить расчёт на мой участок</button>
         <small class="muted"><?= e(price_date_text()) ?></small>
       </div>
     </div>
@@ -31,7 +31,7 @@
   <div class="wrap stats-in">
     <div class="stat"><b data-count="20">20+</b><span>лет производим брусчатку и ЖБИ</span></div>
     <div class="stat"><b>1 из 2</b><span>сертифицированных производителей в области</span></div>
-    <div class="stat"><b>50 видов плитки</b><span><?= count($forms) ?> формы, одноцветные и колормикс</span></div>
+    <div class="stat"><b>50</b><span>видов плитки: <?= count($forms) ?> формы, одноцветные и колормикс</span></div>
     <div class="stat"><b>15 минут</b><span>и у вас расчёт с доставкой</span></div>
   </div>
 </section>
@@ -39,7 +39,7 @@
 <section class="sec" id="katalog">
   <div class="wrap">
     <div class="sec-head">
-      <div><span class="eyebrow">Брусчатка</span><h2>Подберите плитку для двора, дорожек и парковки</h2>
+      <div><h2>Подберите плитку для двора, дорожек и парковки</h2>
         <p class="lead">Цена за м² без скрытых доплат. Бетон В25, морозостойкость F₂200: не крошится после зимы.</p></div>
       <a class="btn btn-line" href="<?= e(url('bruschatka/')) ?>">Все формы и цвета</a>
     </div>
@@ -62,7 +62,7 @@
   <div class="wrap">
     <div class="try3d">
       <a class="try3d-pic" href="<?= e(url('3d/')) ?>" aria-label="Открыть 3D-примерочную"><img src="<?= e(asset('assets/img/tryon-promo.webp')) ?>" alt="Двор с плиткой в 3D-примерочной" width="960" height="600" loading="lazy"></a>
-      <div class="try3d-t"><span class="eyebrow">Примерочная</span><b>Посмотрите плитку у своего дома до покупки</b>
+      <div class="try3d-t"><b>Посмотрите плитку у своего дома до покупки</b>
         <ul class="ticks"><li><b>В 3D:</b> свой дом, крыша, забор, нарисуйте дорожки и площадки</li><li><b>На фото своего двора:</b> загрузите снимок, и плитка ляжет в перспективе</li><li>Смета сразу, проект можно отправить менеджеру</li></ul>
         <div class="cta-row"><a class="btn btn-white" href="<?= e(url('3d/')) ?>" data-goal="tryon_open">Открыть 3D</a><a class="btn btn-ghost-w" href="<?= e(url('3d/?photo=1')) ?>" data-goal="tryon_photo">Примерить на фото</a></div>
       </div>
@@ -79,7 +79,7 @@
 <section class="sec" id="zhbi">
   <div class="wrap">
     <div class="sec-head">
-      <div><span class="eyebrow">ЖБИ</span><h2>Кольца, плиты, люки, бордюры и ФБС</h2>
+      <div><h2>Кольца, плиты, люки, бордюры и ФБС</h2>
         <p class="lead">Для колодцев, септиков, фундаментов и дорог. Доставим и опустим кольца манипулятором.</p></div>
       <a class="btn btn-line" href="<?= e(url('zhbi/')) ?>">Весь каталог ЖБИ</a>
     </div>
@@ -107,7 +107,6 @@
     <div class="why-pic"><picture><source type="image/webp" srcset="<?= e(url('assets/img/foto-7.webp')) ?>"><img src="<?= e(url('assets/img/foto-7.jpg')) ?>" alt="Производство Монолит-Вест" width="800" height="524" loading="lazy"></picture>
       <div class="cert"><b>Сертифицированная продукция</b><small>Один из двух сертифицированных производителей в области</small></div></div>
     <div>
-      <span class="eyebrow">Почему у нас</span>
       <h2>Покупаете у завода, а не у перекупщика</h2>
       <div class="feat">
         <div><b>Плитка не крошится после зимы</b><p>Бетон класса В25, морозостойкость F₂200, водопоглощение не более 6%, ГОСТ 17608-2017.</p></div>
@@ -121,7 +120,6 @@
 
 <section class="sec">
   <div class="wrap">
-    <span class="eyebrow">Как заказать</span>
     <h2>От заявки до плитки во дворе</h2>
     <ol class="steps">
       <li><b>Заявка или звонок</b><p>Оставьте телефон или площадь. Можно прислать план участка.</p></li>
@@ -134,7 +132,6 @@
 
 <section class="sec yard">
   <div class="wrap">
-    <span class="eyebrow">Площадка с образцами</span>
     <h2>Приезжайте и выберите цвет вживую</h2>
     <p class="lead">На площадке у завода уложены все цвета и формы. На экране оттенок выглядит иначе, а здесь видно, как плитка ляжет у вас во дворе.</p>
     <div class="gal">

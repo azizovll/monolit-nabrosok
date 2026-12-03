@@ -3,7 +3,7 @@ $c0 = $colors[0];
 $v0 = $c0['variants'][0];
 $img0 = $v0['image'] ?: (jdec($f['images'])[0] ?? '');
 $data = ['form' => $f['name'], 'slug' => $f['slug'], 'm2' => (float)$f['m2_per_pallet'], 'm2t' => pallet_m2_map($f), 'kg' => (int)$f['pallet_kg'], 'colors' => array_map(fn($c) => [
-    'slug' => $c['slug'], 'name' => $c['name'], 'grp' => $c['grp'], 'sw' => swatch_css($c['palette']),
+    'slug' => $c['slug'], 'name' => $c['name'], 'grp' => $c['grp'], 'sw' => swatch_for($f['slug'], $c['slug'], $c['palette']),
     'v' => array_map(fn($v) => ['t' => $v['thickness'], 'p' => $v['price'], 'a' => $v['available'], 'f' => $v['forming'], 'img' => $v['image'] ? img_src_pair($v['image']) : null], $c['variants'])], $colors)];
 $specs = array_merge([['Размеры элементов', implode(', ', array_map(fn($x) => $x[0] . '×' . $x[1], $el)) . ' мм'], ['Толщина', implode(', ', array_unique(array_merge(...array_map(fn($c) => array_column($c['variants'], 'thickness'), $colors)))) . ' мм'],
     ['На поддоне', implode(', ', array_map(fn($t) => str_replace('.', ',', (string)pallet_m2_map($f)[$t]) . ' м² (' . $t . ' мм)', array_values(array_unique(array_merge(...array_map(fn($c) => array_column($c['variants'], 'thickness'), $colors)))))) ?: str_replace('.', ',', (string)$f['m2_per_pallet']) . ' м²'], ['Вес поддона', 'около ' . number_format((int)$f['pallet_kg'], 0, ',', ' ') . ' кг']], jdec($f['specs']));
@@ -25,7 +25,7 @@ $groups = ['mono' => 'Одноцветная', 'mix' => 'Колормикс'];
         <div class="dots dots-lg">
           <?php $prevG = null; foreach ($colors as $c): ?>
             <?php if ($prevG !== null && $prevG !== $c['grp']): ?><span class="sep" aria-hidden="true"></span><?php endif; $prevG = $c['grp']; ?>
-            <button type="button" class="dot-b" data-color="<?= e($c['slug']) ?>" aria-pressed="<?= $c['slug'] === $c0['slug'] ? 'true' : 'false' ?>" title="<?= e($c['name']) ?>" aria-label="<?= e($c['name']) ?>" style="background:<?= e(swatch_css($c['palette'])) ?>"></button>
+            <button type="button" class="dot-b" data-color="<?= e($c['slug']) ?>" aria-pressed="<?= $c['slug'] === $c0['slug'] ? 'true' : 'false' ?>" title="<?= e($c['name']) ?>" aria-label="<?= e($c['name']) ?>" style="background:<?= e(swatch_for($f['slug'], $c['slug'], $c['palette'])) ?>"></button>
           <?php endforeach; ?>
         </div>
         <p class="dots-legend muted small">Слева одноцветная, справа колормикс: камни разного тона, как натуральный камень.</p>

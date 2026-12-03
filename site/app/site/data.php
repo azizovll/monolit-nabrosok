@@ -107,6 +107,13 @@ function price_date_text(): string {
     return $d ? 'Цены на ' . date('d.m.Y', strtotime($d)) . ', без доставки' : 'Цены без доставки';
 }
 
+/* цвет кружка: та же палитра, что в 3D, для пары «форма + цвет» */
+function swatch_for(string $form, string $color, $palette): string {
+    static $j = null; $j ??= jdec((string)@file_get_contents(APP_DIR . '/site/paving_palettes.json'));
+    $pal = is_array($palette) ? $palette : jdec((string)$palette);
+    return swatch_css(jenc($pal) === jenc($j['base'][$color] ?? null) ? ($j['forms'][$form][$color] ?? $pal) : $pal);
+}
+
 function swatch_css(array $palette): string {
     if (!$palette) return '#ccc';
     $tot = array_sum(array_column($palette, 1)) ?: 1;

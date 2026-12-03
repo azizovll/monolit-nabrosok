@@ -1,6 +1,6 @@
 @font-face{font-family:Onest;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/onest-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Onest;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/onest-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--brand:#8f141c;--brand-d:#701017;--brand-l:#fbeeee;--dark:#1c1817;--bg:#f6f3ef;--card:#fff;--line:#e7e0d8;--ink:#1c1817;--soft:#5d5450;--mute:#958a84;--ok:#1f8a4c;--max:#6f3cff;
+:root{--brand:#8f141c;--brand-d:#701017;--brand-l:#fbeeee;--dark:#1c1817;--bg:#f6f3ef;--card:#fff;--line:#e7e0d8;--ink:#1c1817;--soft:#5d5450;--mute:#756a64;--ok:#1f8a4c;--max:#6f3cff;
   --f:"Onest","Helvetica Neue",Arial,sans-serif;--r:18px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -88,7 +88,7 @@ p{margin:0 0 12px}
 .hero{position:relative;color:#fff;background:var(--dark);overflow:hidden}
 .hero-bg{position:absolute;inset:0}
 .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 60%}
-.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,14,13,.94),rgba(20,14,13,.8) 45%,rgba(20,14,13,.35))}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,14,13,.88),rgba(20,14,13,.72) 42%,rgba(20,14,13,.12) 75%)}
 .hero-in{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-block:80px 88px}
 .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);padding:8px 13px;border-radius:99px;font-size:13.5px;font-weight:600}
 .badge i{width:8px;height:8px;border-radius:50%;background:#ff5a5f;animation:pulse 2.2s infinite}
@@ -108,7 +108,7 @@ p{margin:0 0 12px}
 .price-card .row:hover{color:var(--brand)}
 .price-card .row b{color:var(--ink);white-space:nowrap}
 .price-card .btn{margin:14px 0 8px}
-@media(max-width:900px){.hero-in{grid-template-columns:1fr;padding-block:44px 52px;gap:30px}.hero-bg::after{background:linear-gradient(180deg,rgba(20,14,13,.9),rgba(20,14,13,.8) 60%,rgba(20,14,13,.95))}.hero .cta .btn{flex:1 1 100%}.hero .sub{font-size:17px}}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr;padding-block:44px 52px;gap:30px}.hero-bg::after{background:linear-gradient(180deg,rgba(20,14,13,.74),rgba(20,14,13,.7) 50%,rgba(20,14,13,.6))}.hero .cta .btn{flex:1 1 100%}.hero .sub{font-size:17px}}
 
 .stats{background:#fff;border-bottom:1px solid var(--line)}
 .stats-in{display:grid;grid-template-columns:repeat(4,1fr)}
@@ -658,3 +658,27 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
 .to-intro-c p{font-size:13px;color:var(--soft);margin:12px 0 14px}
 .to-intro-c .btn{width:100%}
 @media(max-width:900px){.to-intro-c{padding:14px 16px}.to-intro-c ol{font-size:13.5px;gap:6px}.to-intro-c>b{font-size:17px;margin-bottom:6px}.to-intro-c p{margin:8px 0 10px;font-size:12.5px}.to-intro-c .btn{padding:11px}}
+
+/* ---------- аккуратность ---------- */
+/* шапка держится в общей сетке; «Расчёт» в меню не повторяет кнопку «Рассчитать» */
+@media(min-width:1181px){.menu a{padding:8px}.menu a[href$="/raschet/"]{display:none}.hdr-in{gap:14px}}
+/* галочки: вторая строка ровно под первой */
+.ticks li,.chips li{position:relative;padding-left:25px}
+.ticks li::before,.chips li::before{position:absolute;left:2px;top:.26em;margin:0;transform:rotate(-45deg)}
+/* таблицы товаров: столбцы ровно друг под другом */
+@media(min-width:761px){
+  .prow,.prow:not(:has(.pthumb)),.prow:has(.tag:first-child){grid-template-columns:56px minmax(0,1.4fr) minmax(0,1.6fr) 130px 132px}
+  .prow:not(:has(.pthumb)){grid-template-columns:minmax(0,1.4fr) minmax(0,1.6fr) 130px 132px}
+  .prow:has(.tag:first-child){grid-template-columns:190px minmax(0,1fr) 130px 176px}
+  .prow .tag:first-child{justify-self:start}
+  .prow .price{text-align:right}.prow .btn{width:100%;padding-left:8px;padding-right:8px}
+}
+@media(max-width:760px){body.at-cta .mbar{display:none}}
+@media(min-width:1181px){
+  .menu a{padding:8px 7px}
+  .hdr:has(.hdr-r .btn-max) .menu a{padding:8px 5px;font-size:14px}
+  .hdr:has(.hdr-r .btn-max) .menu{gap:2px}
+  .hdr:has(.hdr-r .btn-max) .logo small{letter-spacing:0}
+  .hdr:has(.hdr-r .btn-max) :is(.hdr-in,.hdr-r){gap:10px}
+}
+@media(min-width:1181px) and (max-width:1239px){.hdr:has(.hdr-r .btn-max) .logo small{display:none}}

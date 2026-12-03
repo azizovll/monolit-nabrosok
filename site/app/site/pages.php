@@ -118,7 +118,7 @@ function page_product(string $catSlug, string $slug) {
 function calc_data(): array {
     $data = [];
     foreach (forms_all() as $f) {
-        $colors = array_map(fn($c) => ['slug' => $c['slug'], 'name' => $c['name'], 'grp' => $c['grp'], 'sw' => swatch_css($c['palette']),
+        $colors = array_map(fn($c) => ['slug' => $c['slug'], 'name' => $c['name'], 'grp' => $c['grp'], 'sw' => swatch_for($f['slug'], $c['slug'], $c['palette']),
             'v' => array_map(fn($v) => ['t' => $v['thickness'], 'p' => $v['price'], 'a' => $v['available']], $c['variants'])], form_colors((int)$f['id']));
         $data[] = ['slug' => $f['slug'], 'name' => $f['name'], 'm2' => (float)$f['m2_per_pallet'], 'm2t' => pallet_m2_map($f), 'kg' => (int)$f['pallet_kg'], 'colors' => $colors];
     }

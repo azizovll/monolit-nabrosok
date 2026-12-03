@@ -236,12 +236,7 @@
   }
 
   /* появление блоков при прокрутке */
-  if (!reduce && 'IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -5% 0px', threshold: .05 });
-    $$('.sec h2, .sec .lead, .card-p, .cat, .steps li, .feat > div, .gal figure, .form-row, .ptable, details, .final, .try3d, .calc-box, .visit').forEach(function (el) {
-      if (el.closest('.hero') || el.closest('.page-top.pf')) return;
-      var sib = el.parentNode ? Array.prototype.indexOf.call(el.parentNode.children, el) : 0;
-      el.classList.add('rv'); el.style.setProperty('--d', Math.min(sib, 6) * 0.07 + 's'); io.observe(el);
-    });
+  if ('IntersectionObserver' in window) {
+    var cta = $('.hero .cta'); if (cta) new IntersectionObserver(function (es) { document.body.classList.toggle('at-cta', es[0].isIntersecting); }).observe(cta);
   }
 })();

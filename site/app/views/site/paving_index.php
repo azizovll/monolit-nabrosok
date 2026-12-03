@@ -21,7 +21,7 @@
             <p><?= e($f['short']) ?></p>
             <p class="meta">Элементы <?= e(implode(', ', array_map(fn($x) => $x[0] . '×' . $x[1], jdec($f['elements'])))) ?> мм · <?= e(str_replace('.', ',', (string)$f['m2_per_pallet'])) ?> м² на поддоне</p>
             <div class="sw-mini" aria-label="Цвета">
-              <?php foreach ($fc as $c): ?><a href="<?= e(url($f['url'] . '?cvet=' . $c['slug'])) ?>" title="<?= e($c['name']) ?>" style="background:<?= e(swatch_css($c['palette'])) ?>"></a><?php endforeach; ?>
+              <?php foreach ($fc as $c): ?><a href="<?= e(url($f['url'] . '?cvet=' . $c['slug'])) ?>" title="<?= e($c['name']) ?>" style="background:<?= e(swatch_for($f['slug'], $c['slug'], $c['palette'])) ?>"></a><?php endforeach; ?>
             </div>
             <div class="foot"><span class="price"><small>от</small> <?= number_format($f['min_price'], 0, ',', ' ') ?> ₽<small>/м²</small></span>
               <a class="btn btn-brand btn-sm" href="<?= e(url($f['url'])) ?>">Выбрать цвет</a></div>
@@ -43,7 +43,7 @@
         <thead><tr><th>Цвет</th><?php foreach ($forms as $f): ?><th><a href="<?= e(url($f['url'])) ?>"><?= e($f['name']) ?></a></th><?php endforeach; ?></tr></thead>
         <tbody>
         <?php foreach ($colors as $c): ?>
-          <tr><th><i class="dot" style="background:<?= e(swatch_css(jdec($c['palette']))) ?>"></i><?= e($c['name']) ?></th>
+          <tr><th><i class="dot" style="background:<?= e(swatch_for('kirpich', $c['slug'], $c['palette'])) ?>"></i><?= e($c['name']) ?></th>
             <?php foreach ($forms as $f): $pr = rows('SELECT thickness, price FROM paving_prices WHERE form_id = ? AND color_id = ? ORDER BY thickness', [$f['id'], $c['id']]); ?>
               <td><?= $pr ? implode('<br>', array_map(fn($x) => $x['price'] ? '<a href="' . e(url($f['url'] . '?cvet=' . $c['slug'])) . '">' . number_format((int)$x['price'], 0, ',', ' ') . ' ₽</a>' . (count($pr) > 1 ? ' <small>' . $x['thickness'] . ' мм</small>' : '') : 'по запросу', $pr)) : '<span class="muted">—</span>' ?></td>
             <?php endforeach; ?></tr>
