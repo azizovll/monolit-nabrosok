@@ -192,7 +192,7 @@ function applyHouseLook() {
   else if (h.roof.m === 'soft') { r.map = SHINGLE.map; r.normalMap = SHINGLE.normal; r.metalness = 0; r.roughness = .9; }
   else { r.metalness = .45; r.roughness = .42; withTex('roof_d', t => { if (S.house.roof.m === 'prof') { r.map = tiled(t, 1.6); r.needsUpdate = true; redraw(false); } }); withTex('roof_n', t => { if (S.house.roof.m === 'prof') { r.normalMap = tiled(t, 1.6); r.needsUpdate = true; } }); }
   r.needsUpdate = true;
-  HM.plinth.color.set(h.plinth); HM.trim.color.set(h.win); HM.door.color.set(h.door);
+  HM.plinth.color.set(h.plinth); HM.trim.color.set(h.win); HM.door.color.set(h.door); GU.uCur.value = Math.max(0, Object.keys(CURTAINS).indexOf(h.cur || 'tulle'));
   redraw(false);
 }
 
@@ -229,17 +229,33 @@ function contact(g, w, d, x, z, op = .5, pad = .7) {
 }
 
 /* дом */
-function paneTex() {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 144; const x = c.getContext('2d');
-  let g = x.createLinearGradient(0, 0, 0, 144); g.addColorStop(0, '#b9cfdd'); g.addColorStop(.55, '#93aebf'); g.addColorStop(1, '#7c95a4'); x.fillStyle = g; x.fillRect(0, 0, 128, 144);
-  for (const s of [0, 1]) { x.save(); if (s) { x.translate(128, 0); x.scale(-1, 1); }   // занавески по краям
-    x.beginPath(); x.moveTo(0, 0); x.lineTo(46, 0); x.quadraticCurveTo(38, 80, 24, 144); x.lineTo(0, 144); x.fillStyle = 'rgba(240,238,230,.82)'; x.fill();
-    x.strokeStyle = 'rgba(150,150,145,.35)'; x.lineWidth = 2; for (let i = 8; i < 44; i += 9) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i * .55, 144); x.stroke(); } x.restore(); }
-  x.fillStyle = 'rgba(255,255,255,.16)'; x.beginPath(); x.moveTo(20, 0); x.lineTo(62, 0); x.lineTo(10, 144); x.lineTo(0, 144); x.lineTo(0, 60); x.fill();
-  const t = keep(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
-}
-HM.doorGlass = M('#9db6c6', { roughness: .12, envMapIntensity: .7 });
-HM.pane = keep(new THREE.MeshStandardMaterial({ map: paneTex(), metalness: 0, roughness: .12, envMapIntensity: .7 }));
+/* окна: за стеклом комната с глубиной (считается в шейдере, без лишней геометрии), шторы на выбор, в стекле отражается небо */
+const CURTAINS = { tulle: 'Тюль', blinds: 'Жалюзи', none: 'Без штор' }, GU = { uCur: { value: 0 }, uLamp: { value: 0 }, uDay: { value: 1 } };
+HM.pane = keep(new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .04, metalness: 0, ior: 2.2, envMapIntensity: 1.6 }));
+HM.pane.onBeforeCompile = sh => { Object.assign(sh.uniforms, GU);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn; varying vec2 vPu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(position, 1.)).xyz; vWn = normal; vPu = uv;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vWp, vWn; varying vec2 vPu; uniform float uCur, uLamp, uDay;`).replace('#include <color_fragment>', `#include <color_fragment>
+  vec2 sz = vec2(1.26, 1.41), p = vPu * sz; vec3 n = normalize(vWn), t = normalize(cross(vec3(0., 1., 0.), n)), v = normalize(vWp - cameraPosition);
+  vec3 d = vec3(dot(v, t), v.y, max(-dot(v, n), .05));
+  vec3 c0 = vWp - t * (p.x - .63) - vec3(0., p.y, 0.); float rnd = .5 + .5 * sin(dot(c0, vec3(2.9, 4.3, 3.7)));   // своя комната у каждого окна
+  vec3 far3 = abs(mix(vec3(-.9, -.85, 0.), vec3(2.16, 1.75, 2.8), step(0., d)) - vec3(p, 0.)) / max(abs(d), vec3(1e-4));   // ближайшая стена комнаты
+  float k = min(far3.x, min(far3.y, far3.z)); vec3 h = vec3(p, 0.) + d * k, room = mix(vec3(.74, .65, .52), vec3(.60, .66, .66), rnd);
+  if (k == far3.y) room = d.y > 0. ? vec3(.82, .80, .75) : vec3(.36, .23, .13);
+  else if (k == far3.x) room *= .8;
+  else { vec2 a = abs(h.xy - vec2(.3 + rnd * .8, .75)); room = mix(room, vec3(.20, .14, .09), step(max(a.x - .36, a.y - .26), 0.)); room = mix(room, vec3(.62, .60, .50), step(max(a.x - .32, a.y - .22), 0.));   // картина
+    room = mix(room, mix(vec3(.23, .25, .30), vec3(.33, .22, .17), rnd), step(abs(h.x - .7), .8) * step(h.y, -.05)); }   // диван
+  room *= uDay * mix(.66, .36, h.z / 2.8) + uLamp * vec3(1.5, .95, .48);
+  vec3 cloth = vec3(0.); float cov = 0.;
+  if (uCur < .5) { vec2 c = p + d.xy / d.z * .10; float e = min(c.x, sz.x - c.x), w = .30 + .05 * sin(c.y * 2.2 + rnd * 6.), f = sin(c.x * 62. + sin(c.y * 3.) * .5);
+    cov = max((1. - smoothstep(w - .015, w + .015, e)) * (.80 + .14 * f), .30 + .06 * sin(c.x * 48.)); cloth = vec3(.80, .78, .73) * (.80 + .20 * f); }
+  else if (uCur < 1.5) { vec2 c = p + d.xy / d.z * .05; float s = c.y / .05, fw = fwidth(s), ln = smoothstep(0., .12 + fw, fract(s)) * (1. - smoothstep(.72 - fw, .74 + fw, fract(s))); ln = mix(ln, .68, clamp(fw * 1.4 - .3, 0., 1.));
+    cov = ln * step(.28 + rnd * .35, c.y) * .95; cloth = vec3(.76, .75, .72) * (.82 + .18 * fract(s)); }
+  float eg = min(min(p.x, sz.x - p.x), sz.y - p.y), ao = .55 + .45 * smoothstep(0., .16, eg);   // тень от рамы
+  diffuseColor.rgb = cloth * cov * .62 * ao; vec3 inside = (room * (1. - cov) + cloth * cov * (uDay * .10 + uLamp * vec3(.9, .55, .26))) * ao;`)
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += inside;'); };
+HM.pane.customProgramCacheKey = () => 'pane';
+HM.doorGlass = keep(new THREE.MeshPhysicalMaterial({ color: '#59666c', roughness: .18, ior: 1.9 }));
 function win(g, x, y, z, ry, W = 1.3, H = 1.45) {
   const w = new THREE.Group(), fr = HM.trim, t = .08, f = .055;
   w.add(box(W + 2 * t, t, .06, fr, 0, H / 2 + t / 2, .05), box(W + 2 * t, t, .06, fr, 0, -H / 2 - t / 2, .05), box(t, H, .06, fr, -W / 2 - t / 2, 0, .05), box(t, H, .06, fr, W / 2 + t / 2, 0, .05));
@@ -614,6 +630,7 @@ function setLight(k) {
   if (k === 'day') { at(el); sun.color.set('#fff0db'); sun.intensity = 2.7; scene.environmentIntensity = .95; scene.backgroundIntensity = 1.05; renderer.toneMappingExposure = .9; hemi.intensity = sky ? .12 : 1.1; }
   if (k === 'cloud') { at(el); sun.color.set('#eef2f6'); sun.intensity = .45; scene.environmentIntensity = 1.35; scene.backgroundIntensity = .75; renderer.toneMappingExposure = 1; hemi.intensity = sky ? .55 : 1.6; }
   if (k === 'eve') { at(.22); sun.color.set('#ffb36b'); sun.intensity = 2.6; scene.environmentIntensity = .6; scene.backgroundIntensity = .6; renderer.toneMappingExposure = 1.05; hemi.intensity = sky ? .08 : .6; }
+  GU.uLamp.value = k === 'eve' ? .55 : 0; GU.uDay.value = k === 'eve' ? .25 : k === 'cloud' ? .8 : 1;   // вечером в окнах горит свет
   sun.target.position.set(0, 0, 0); $$('[data-light]').forEach(b => b.textContent = LIGHTS[k]); redraw();
 }
 
@@ -798,7 +815,7 @@ function renderPanel() {
     html += `<div class="to-sec"><h3>Фасад</h3>${seg('data-fm', Object.entries(FACADE_MATS), h.facade.m)}<div class="to-row" style="margin-top:10px"><b>Цвет</b><span>${esc(nameOf(fc, h.facade.c))}</span></div>${dots(fc, h.facade.c, 'data-fc', true)}</div>`;
     html += `<div class="to-sec"><h3>Крыша</h3>${seg('data-rm', Object.entries(ROOF_MATS), h.roof.m)}<div class="to-row" style="margin-top:10px"><b>Цвет</b><span>${esc(nameOf(RAL, h.roof.c))}</span></div>${dots(RAL, h.roof.c, 'data-rc', true)}</div>`;
     html += `<div class="to-sec"><div class="to-row"><b>Цоколь и ступени</b><span>${esc(nameOf(PLINTH_COLORS, h.plinth))}</span></div>${dots(PLINTH_COLORS, h.plinth, 'data-pc')}</div>`;
-    html += `<div class="to-sec"><div class="to-row"><b>Окна</b><span>${esc(nameOf(WIN_COLORS, h.win))}</span></div>${dots(WIN_COLORS, h.win, 'data-wc')}</div>`;
+    html += `<div class="to-sec"><div class="to-row"><b>Окна</b><span>${esc(nameOf(WIN_COLORS, h.win))}</span></div>${dots(WIN_COLORS, h.win, 'data-wc')}<div style="margin-top:10px">${seg('data-cur', Object.entries(CURTAINS), h.cur || 'tulle')}</div></div>`;
     html += `<div class="to-sec"><div class="to-row"><b>Дверь</b><span>${esc(nameOf(DOOR_COLORS, h.door))}</span></div>${dots(DOOR_COLORS, h.door, 'data-dc')}</div>`;
     html += `<p class="to-note">Дом можно передвинуть в режиме «План».</p>`;
   } else if (tab === 'fence') {
@@ -871,14 +888,14 @@ function sumPanel() {
 body.addEventListener('click', e => {
   const t = e.target.closest('button, [data-zsel]'); if (!t) return; const d = t.dataset, h = S.house, z = sel && sel.kind === 'zone' ? S.zones.find(q => q.id === sel.id) : null;
   let world = false, zones = false, look = false;
-  if (d.tpl) { const keepLook = { house: { facade: h.facade, roof: h.roof, plinth: h.plinth, win: h.win, door: h.door }, fence: S.fence };
+  if (d.tpl) { const keepLook = { house: { facade: h.facade, roof: h.roof, plinth: h.plinth, win: h.win, door: h.door, cur: h.cur }, fence: S.fence };
     S = fromTemplate(+d.tpl); Object.assign(S.house, keepLook.house); S.fence = keepLook.fence; S.zones.forEach(fixZone); sel = null; world = zones = true; cam3d(); }
   else if (d.zsel) { select({ kind: 'zone', id: +d.zsel }); return; }
   else if (d.add) { const base = S.zones.filter(q => q.kind === 'pave').slice(-1)[0] || {}; const nz = Z(-1.5, 2, 1.5, 4, d.add === 'grid' ? { kind: 'grid', kerb: false } : { form: base.form || 'kirpich', color: base.color || 'osen', pat: base.pat || 'perevyazka' }); fixZone(nz); S.zones.push(nz); sel = { kind: 'zone', id: nz.id }; zones = true; tab = 'zone'; hint('Новая площадка в центре участка. Перетащите её в «Плане»'); }
   else if (d.house) { h.type = d.house; world = zones = true; }
   else if (d.fm) { h.facade.m = d.fm; h.facade.c = (d.fm === 'brick' ? BRICK_COLORS : d.fm === 'wood' ? WOOD_COLORS : FACADE_COLORS)[0][1]; look = true; }
   else if (d.fc) { h.facade.c = d.fc; look = true; } else if (d.rm) { h.roof.m = d.rm; look = true; } else if (d.rc) { h.roof.c = d.rc; look = true; }
-  else if (d.pc) { h.plinth = d.pc; look = true; } else if (d.wc) { h.win = d.wc; look = true; } else if (d.dc) { h.door = d.dc; look = true; }
+  else if (d.pc) { h.plinth = d.pc; look = true; } else if (d.wc) { h.win = d.wc; look = true; } else if (d.cur) { h.cur = d.cur; look = true; } else if (d.dc) { h.door = d.dc; look = true; }
   else if (d.ft) { S.fence.t = d.ft; buildFence(); redraw(); }
   else if (d.fcol) { S.fence.c = d.fcol; HM.fence.color.set(d.fcol); HM.mesh.color.set(d.fcol); redraw(false); }
   else if (z && d.zkind) { z.kind = d.zkind; if (z.kind === 'grid') z.kerb = false; fixZone(z); zones = true; }
