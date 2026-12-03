@@ -79,7 +79,7 @@ export function paint(rects, N, s, u, pal, seed, NY, pal2, second) {
   const pxm = s / u, j = Math.max(1.6, .0075 * pxm), bv = Math.max(1.6, .012 * pxm);
   for (const [rx, ry, rw, rh] of rects) {
     const P = pal2 && second(rx, ry, rw, rh, r) ? pal2 : pal;
-    const A = hexRgb(pick(P, r)), B = hexRgb(pick(P, r)), k = (r() - .5) * .11, hOff = (r() - .5) * .07, tX = (r() - .5) * .05, tY = (r() - .5) * .05, n1 = r() * 64, n2 = r() * 64, rough = .82 + r() * .12, mix = .55 + r() * .35;
+    const A = hexRgb(pick(P, r)), B = hexRgb(pick(P, r)), k = (r() - .5) * .11, hOff = (r() - .5) * .07, tX = (r() - .5) * .05, tY = (r() - .5) * .05, n1 = r() * 64, n2 = r() * 64, rough = .82 + r() * .12, mix = .55 + r() * .35, bias = (r() - .5) * .34;
     for (const ox of [-N, 0, N]) for (const oy of [-ny, 0, ny]) {
       const X0 = (rx + ox) * s + j / 2, Y0 = (ry + oy) * s + j / 2, w = rw * s - j, h = rh * s - j;
       const xa = Math.max(0, Math.floor(X0)), xb = Math.min(W, Math.ceil(X0 + w)), ya = Math.max(0, Math.floor(Y0)), yb = Math.min(H, Math.ceil(Y0 + h));
@@ -88,7 +88,10 @@ export function paint(rects, N, s, u, pal, seed, NY, pal2, second) {
         for (let px = xa; px < xb; px++) { const lx = px + .5 - X0; if (lx < 0 || lx > w) continue;
           const d = Math.min(lx, w - lx, ly, h - ly), e = Math.min(1, d / bv), prof = Math.sin(e * Math.PI / 2), i = py * W + px;
           hgt[i] = .55 + .45 * prof + hOff + tX * (lx / w - .5) + tY * (ly / h - .5);
-          const m = vn(lx / pxm * 14 + n1, ly / pxm * 14 + n2), t = clamp((m - .3) * 1.7, 0, 1) * mix, g = (hz(px, py) - .5) * .03 + (hz(px >> 2, py >> 2) - .5) * .035;
+          const ax = rw >= rh ? lx : ly, ay = rw >= rh ? ly : lx;   // вдоль и поперёк камня
+          const m = P.length > 3 ? .62 * vn(ax / pxm * 34 + n1, ay / pxm * 9 + n2) + .38 * vn(ax / pxm * 95 + n2, ay / pxm * 30 + n1) : vn(lx / pxm * 14 + n1, ly / pxm * 14 + n2);
+          const t = P.length > 3 ? clamp((m - .5 + bias) * 6 + .5, 0, 1) : clamp((m - .3) * 1.7, 0, 1) * mix,   // колормикс: резкие разводы, как на стендах
+            g = (hz(px, py) - .5) * .03 + (hz(px >> 2, py >> 2) - .5) * .035;
           const K = 1 + k + g - (1 - prof) * .1;
           col[i * 4] = (A[0] + (B[0] - A[0]) * t) * K; col[i * 4 + 1] = (A[1] + (B[1] - A[1]) * t) * K; col[i * 4 + 2] = (A[2] + (B[2] - A[2]) * t) * K;
           const rv = (rough + (1 - prof) * .1 + g * .6) * 255; rgh[i * 4] = rgh[i * 4 + 1] = rgh[i * 4 + 2] = rv;
