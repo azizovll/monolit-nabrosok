@@ -97,6 +97,7 @@ function fixZone(z) {
   if (!D.prices[z.form][z.color]) z.color = formColors(z.form)[0];
   const t = ths(z.form, z.color); if (!t.includes(z.th)) z.th = t[0];
   if (z.color2 && (z.color2 === z.color || !D.prices[z.form][z.color2])) z.color2 = '';
+  if (z.pat === 'elka45') z.pat = 'elka';
   const pats = formSpec(z.form).patterns; if (!pats.includes(z.pat)) z.pat = pats[0];
 }
 S.zones.forEach(fixZone);
@@ -228,11 +229,23 @@ function contact(g, w, d, x, z, op = .5, pad = .7) {
 }
 
 /* дом */
+function paneTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 144; const x = c.getContext('2d');
+  let g = x.createLinearGradient(0, 0, 0, 144); g.addColorStop(0, '#b9cfdd'); g.addColorStop(.55, '#93aebf'); g.addColorStop(1, '#7c95a4'); x.fillStyle = g; x.fillRect(0, 0, 128, 144);
+  for (const s of [0, 1]) { x.save(); if (s) { x.translate(128, 0); x.scale(-1, 1); }   // занавески по краям
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(46, 0); x.quadraticCurveTo(38, 80, 24, 144); x.lineTo(0, 144); x.fillStyle = 'rgba(240,238,230,.82)'; x.fill();
+    x.strokeStyle = 'rgba(150,150,145,.35)'; x.lineWidth = 2; for (let i = 8; i < 44; i += 9) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i * .55, 144); x.stroke(); } x.restore(); }
+  x.fillStyle = 'rgba(255,255,255,.16)'; x.beginPath(); x.moveTo(20, 0); x.lineTo(62, 0); x.lineTo(10, 144); x.lineTo(0, 144); x.lineTo(0, 60); x.fill();
+  const t = keep(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
+}
+HM.doorGlass = M('#9db6c6', { roughness: .12, envMapIntensity: .7 });
+HM.pane = keep(new THREE.MeshStandardMaterial({ map: paneTex(), metalness: 0, roughness: .12, envMapIntensity: .7 }));
 function win(g, x, y, z, ry, W = 1.3, H = 1.45) {
   const w = new THREE.Group(), fr = HM.trim, t = .08, f = .055;
   w.add(box(W + 2 * t, t, .06, fr, 0, H / 2 + t / 2, .05), box(W + 2 * t, t, .06, fr, 0, -H / 2 - t / 2, .05), box(t, H, .06, fr, -W / 2 - t / 2, 0, .05), box(t, H, .06, fr, W / 2 + t / 2, 0, .05));
   w.add(box(W, f, .05, fr, 0, H / 2 - f / 2, .025), box(W, f, .05, fr, 0, -H / 2 + f / 2, .025), box(f, H, .05, fr, -W / 2 + f / 2, 0, .025), box(f, H, .05, fr, W / 2 - f / 2, 0, .025), box(f * .9, H, .05, fr, 0, 0, .025));
-  w.add(box(W - .04, H - .04, .01, HM.glass, 0, 0, .006), box(W + .26, .035, .22, HM.metal, 0, -H / 2 - t - .012, .1));
+  const pane = mesh(new THREE.PlaneGeometry(W - .04, H - .04), HM.pane, false); pane.position.z = .012;
+  w.add(pane, box(W + .26, .035, .22, HM.metal, 0, -H / 2 - t - .012, .1));
   w.position.set(x, y, z); w.rotation.y = ry; g.add(w);
 }
 function houseSpec() { return HOUSES[S.house.type] || HOUSES.one; }
@@ -256,7 +269,7 @@ function buildHouse() {
   for (let f = 0; f < o.floors; f++) { const yc = P + f * fh + fh * .56;
     for (let i = 0; i < nW; i++) { const x = -w / 2 + (i + .5) * w / nW; if (f === 0 && Math.abs(x - o.door) < 1.2) continue; win(g, x, yc, d / 2, 0); }
     const nS = Math.max(1, Math.floor(d / 3.2)); for (let i = 0; i < nS; i++) { const z = -d / 2 + (i + .5) * d / nS; win(g, w / 2, yc, z, Math.PI / 2); win(g, -w / 2, yc, z, -Math.PI / 2); } }
-  g.add(box(1.25, 2.3, .07, HM.trim, o.door, P + 1.15, d / 2 + .03), box(1.02, 2.14, .08, HM.door, o.door, P + 1.07, d / 2 + .045), box(.5, .6, .02, HM.glass, o.door, P + 1.65, d / 2 + .09), box(.04, .22, .05, HM.metal, o.door + .36, P + 1.02, d / 2 + .11));
+  g.add(box(1.25, 2.3, .07, HM.trim, o.door, P + 1.15, d / 2 + .03), box(1.02, 2.14, .08, HM.door, o.door, P + 1.07, d / 2 + .045), box(.5, .6, .02, HM.doorGlass, o.door, P + 1.65, d / 2 + .09), box(.04, .22, .05, HM.metal, o.door + .36, P + 1.02, d / 2 + .11));
   g.add(box(2.1, .1, 1.15, HM.roof, o.door, P + 2.6, d / 2 + .57));
   [[.5, .32], [.33, .64], [.17, .96]].forEach(([hh, dd]) => g.add(box(2, hh, dd, HM.plinth, o.door, hh / 2, d / 2 + dd / 2)));
   if (o.garage) { const gx = w / 2 + 2.4, gw = 4.6, gd = 6.5, gH = 2.9, gz = d / 2 - gd / 2;
@@ -381,15 +394,16 @@ async function genTex(job) {
 }
 const paveAO = MACRO.clone(); paveAO.repeat.set(.08, .08); paveAO.needsUpdate = true;
 function avgColor(pal) { let r = 0, g = 0, b = 0, t = 0; for (const [h, w] of pal) { const n = parseInt(h.slice(1), 16); r += (n >> 16) * w; g += (n >> 8 & 255) * w; b += (n & 255) * w; t += w; } return new THREE.Color(`rgb(${r / t | 0},${g / t | 0},${b / t | 0})`); }
+const palOf = (f, c) => (D.fpal && D.fpal[f] && D.fpal[f][c]) || (D.colors[c] || {}).pal || [['#999999', 1]];
 const avgHex = c => '#' + avgColor((D.colors[c] || {}).pal || [['#999999', 1]]).getHexString();
 function zoneMat(z) {
   if (z.kind === 'grid') return gridMat();
   const key = z.form + '|' + z.color + '|' + z.pat + (z.color2 ? '|' + z.color2 + '|' + z.mix : '');
   if (ZMAT[key]) return ZMAT[key].mat;
-  const pal = (D.colors[z.color] || {}).pal || [['#999999', 1]];
+  const pal = palOf(z.form, z.color);
   const mat = keep(new THREE.MeshStandardMaterial({ color: avgColor(pal), roughness: 1, aoMap: paveAO, aoMapIntensity: .9 }));
   ZMAT[key] = { mat, ready: false };
-  const pal2 = z.color2 ? (D.colors[z.color2] || {}).pal : null;
+  const pal2 = z.color2 ? palOf(z.form, z.color2) : null;
   if (pal2) mat.color.copy(avgColor(pal)).lerp(avgColor(pal2), zShare(z));
   genTex({ slug: z.form, pat: z.pat, px: PX, pal, pal2, mix: z.mix, seed: 11 }).then(d => {
     const rot = PATTERN_ROT[z.pat] || 0, P = period(z.form);
@@ -400,7 +414,7 @@ function zoneMat(z) {
 }
 function kaymaMat(color) {
   const key = 'kayma|' + color; if (ZMAT[key]) return ZMAT[key].mat;
-  const pal = (D.colors[color] || {}).pal || [['#999999', 1]];
+  const pal = palOf('kirpich', color);
   const mat = keep(new THREE.MeshStandardMaterial({ color: avgColor(pal), roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   ZMAT[key] = { mat, ready: false };
   genTex({ pat: 'soldier', s: MOBILE ? 24 : 32, pal, seed: 23 }).then(d => { for (const [k, a, srgb] of [['map', d.c, true], ['normalMap', d.n, false], ['roughnessMap', d.r, false]]) mat[k] = dataTex(a, d.W, d.H, srgb); mat.color.set('#fff'); mat.needsUpdate = true; ZMAT[key].ready = true; redraw(false); });
@@ -450,7 +464,8 @@ function zoneGeo(z, y) {
   const p = [z.x1, y, z.z1, z.x2, y, z.z1, z.x1, y, z.z2, z.x2, y, z.z2];   // UV в метрах; масштаб задаёт repeat текстуры
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  const uvs = []; for (let i = 0; i < 4; i++) uvs.push(p[i * 3], -p[i * 3 + 2]);
+  const along = z.kind !== 'grid' && z.z2 - z.z1 > z.x2 - z.x1;   // камни всегда вдоль длинной стороны
+  const uvs = []; for (let i = 0; i < 4; i++) { const x = p[i * 3], y2 = -p[i * 3 + 2]; if (along) uvs.push(y2, -x); else uvs.push(x, y2); }
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
   g.setIndex([0, 2, 1, 1, 2, 3]); return g;
 }
@@ -798,7 +813,7 @@ function allPanel() {   // простой выбор: одна плитка на
   const pv = S.zones.filter(q => q.kind === 'pave'); if (!pv.length) return '<div class="to-empty">На участке нет площадок с плиткой. Добавьте их во вкладке «Участок».</div>';
   const z = pv[0], cols = formColors(z.form), pats = formSpec(z.form).patterns, price = zPrice(z), same = pv.every(q => q.form === z.form && q.color === z.color && q.pat === z.pat);
   let h = `<div class="to-step"><b>1</b> Форма плитки</div><div class="to-cards">${D.forms.map(f => card('data-aform', f.slug, z.form, f.name, 'от ' + fmt(Math.min(...Object.values(D.prices[f.slug] || {}).flatMap(o => Object.values(o).filter(Boolean)))) + ' ₽/м²')).join('')}</div>`;
-  h += `<div class="to-step"><b>2</b> Цвет <span>${esc((D.colors[z.color] || {}).name || '')}${price ? ' · ' + fmt(price) + ' ₽/м²' : ''}</span></div><div class="dots">${cols.map(c => `<button type="button" class="dot-b" data-acol="${c}" title="${esc(D.colors[c].name)}" aria-label="${esc(D.colors[c].name)}" aria-pressed="${c === z.color}" style="background:${swatch(D.colors[c].pal)}"></button>`).join('')}</div>`;
+  h += `<div class="to-step"><b>2</b> Цвет <span>${esc((D.colors[z.color] || {}).name || '')}${price ? ' · ' + fmt(price) + ' ₽/м²' : ''}</span></div><div class="dots">${cols.map(c => `<button type="button" class="dot-b" data-acol="${c}" title="${esc(D.colors[c].name)}" aria-label="${esc(D.colors[c].name)}" aria-pressed="${c === z.color}" style="background:${swatch(palOf(z.form, c))}"></button>`).join('')}</div>`;
   h += `<div class="to-step"><b>3</b> Рисунок укладки</div>${seg('data-apat', pats.map(p => [p, PATTERN_NAMES[p]]), z.pat)}`;
   if (!same) h += `<p class="to-note">Сейчас на площадках разная плитка. Выбор здесь применится ко всем.</p>`;
   h += `<div class="to-step"><b>4</b> Готово? Смета внизу, кнопка «Отправить проект» пришлёт его менеджеру</div>`;
@@ -806,7 +821,7 @@ function allPanel() {   // простой выбор: одна плитка на
   return h;
 }
 function zoneRow(q, i) {
-  const a = areas[S.zones.indexOf(q) + 1] || 0, sw = q.kind === 'grid' ? 'repeating-conic-gradient(#9d968c 0 25%,#6e9b48 0 50%) 0 0/10px 10px' : (q.color2 ? `linear-gradient(135deg,${avgHex(q.color)} 50%,${avgHex(q.color2)} 50%)` : swatch((D.colors[q.color] || {}).pal || []));
+  const a = areas[S.zones.indexOf(q) + 1] || 0, sw = q.kind === 'grid' ? 'repeating-conic-gradient(#9d968c 0 25%,#6e9b48 0 50%) 0 0/10px 10px' : (q.color2 ? `linear-gradient(135deg,${avgHex(q.color)} 50%,${avgHex(q.color2)} 50%)` : swatch(palOf(q.form, q.color)));
   const sub = q.kind === 'grid' ? 'газонная решётка' : `${(FORMS[q.form] || {}).name || ''} · ${zColors(q)}`, pr = zPrice(q), sum = pr ? Math.round(a * (q.kind === 'grid' ? 1.05 : 1.07) * pr / 100) * 100 : 0;
   return `<button type="button" class="to-zone" data-zsel="${q.id}" aria-pressed="${sel && sel.id === q.id}"><i style="background:${sw}"></i><span>${esc(zoneName(q, i))}<small>${esc(sub)} · ${num(a)} м²</small></span>${sum ? `<b>${fmt(sum)} ₽</b>` : ''}</button>`;
 }
@@ -818,12 +833,12 @@ function zonePanel(z) {
   if (z.kind === 'pave') {
     const cols = formColors(z.form), pats = formSpec(z.form).patterns, t = ths(z.form, z.color), price = zPrice(z);
     h += `<div class="to-sec"><h3>Форма</h3><div class="to-cards">${D.forms.map(f => card('data-zform', f.slug, z.form, f.name, f.el.map(e => e.join('×')).join(', ') + ' мм')).join('')}</div></div>`;
-    h += `<div class="to-sec"><div class="to-row"><b>Цвет</b><span>${esc((D.colors[z.color] || {}).name || '')}${price ? ' · ' + fmt(price) + ' ₽/м²' : ''}</span></div><div class="dots">${cols.map(c => `<button type="button" class="dot-b" data-zcol="${c}" title="${esc(D.colors[c].name)}" aria-label="${esc(D.colors[c].name)}" aria-pressed="${c === z.color}" style="background:${swatch(D.colors[c].pal)}"></button>`).join('')}</div></div>`;
+    h += `<div class="to-sec"><div class="to-row"><b>Цвет</b><span>${esc((D.colors[z.color] || {}).name || '')}${price ? ' · ' + fmt(price) + ' ₽/м²' : ''}</span></div><div class="dots">${cols.map(c => `<button type="button" class="dot-b" data-zcol="${c}" title="${esc(D.colors[c].name)}" aria-label="${esc(D.colors[c].name)}" aria-pressed="${c === z.color}" style="background:${swatch(palOf(z.form, c))}"></button>`).join('')}</div></div>`;
     h += `<div class="to-sec"><b class="to-row">Рисунок укладки</b>${seg('data-zpat', pats.map(p => [p, PATTERN_NAMES[p]]), z.pat)}</div>`;
     if (t.length > 1) h += `<div class="to-sec"><b class="to-row">Толщина</b>${seg('data-zth', t.map(x => [x, x + ' мм']), z.th)}</div>`;
-    h += `<div class="to-sec"><div class="to-row"><b>Второй цвет</b><span>${z.color2 ? esc(D.colors[z.color2].name) + ' · ' + Math.round(zShare(z) * 100) + '%' : 'нет'}</span></div><div class="dots"><button type="button" class="dot-b" data-zcol2="" aria-pressed="${!z.color2}" title="Один цвет" aria-label="Один цвет" style="background:#fff;box-shadow:inset 0 0 0 2px #ddd"></button>${cols.filter(c => c !== z.color).map(c => `<button type="button" class="dot-b" data-zcol2="${c}" aria-pressed="${c === z.color2}" title="${esc(D.colors[c].name)}" aria-label="${esc(D.colors[c].name)}" style="background:${swatch(D.colors[c].pal)}"></button>`).join('')}</div>
+    h += `<div class="to-sec"><div class="to-row"><b>Второй цвет</b><span>${z.color2 ? esc(D.colors[z.color2].name) + ' · ' + Math.round(zShare(z) * 100) + '%' : 'нет'}</span></div><div class="dots"><button type="button" class="dot-b" data-zcol2="" aria-pressed="${!z.color2}" title="Один цвет" aria-label="Один цвет" style="background:#fff;box-shadow:inset 0 0 0 2px #ddd"></button>${cols.filter(c => c !== z.color).map(c => `<button type="button" class="dot-b" data-zcol2="${c}" aria-pressed="${c === z.color2}" title="${esc(D.colors[c].name)}" aria-label="${esc(D.colors[c].name)}" style="background:${swatch(palOf(z.form, c))}"></button>`).join('')}</div>
       ${z.color2 ? `<div style="margin-top:10px">${seg('data-zmix', Object.entries(MIX_NAMES), z.mix || 'mix')}</div>` : '<p class="to-note">Добавьте второй цвет: микс, полосы или шахматка.</p>'}</div>`;
-    h += `<div class="to-sec"><div class="to-row"><b>Кайма по краю</b><span>${z.kayma ? esc(D.colors[z.kayma].name) : 'нет'}</span></div><div class="dots"><button type="button" class="dot-b" data-zkay="" aria-pressed="${!z.kayma}" title="Без каймы" aria-label="Без каймы" style="background:#fff;box-shadow:inset 0 0 0 2px #ddd"></button>${formColors('kirpich').map(c => `<button type="button" class="dot-b" data-zkay="${c}" aria-pressed="${c === z.kayma}" title="${esc(D.colors[c].name)}" aria-label="${esc(D.colors[c].name)}" style="background:${swatch(D.colors[c].pal)}"></button>`).join('')}</div></div>`;
+    h += `<div class="to-sec"><div class="to-row"><b>Кайма по краю</b><span>${z.kayma ? esc(D.colors[z.kayma].name) : 'нет'}</span></div><div class="dots"><button type="button" class="dot-b" data-zkay="" aria-pressed="${!z.kayma}" title="Без каймы" aria-label="Без каймы" style="background:#fff;box-shadow:inset 0 0 0 2px #ddd"></button>${formColors('kirpich').map(c => `<button type="button" class="dot-b" data-zkay="${c}" aria-pressed="${c === z.kayma}" title="${esc(D.colors[c].name)}" aria-label="${esc(D.colors[c].name)}" style="background:${swatch(palOf('kirpich', c))}"></button>`).join('')}</div></div>`;
   }
   h += `<div class="to-sec"><label class="to-check"><input type="checkbox" data-zkerb ${z.kerb ? 'checked' : ''}> Бордюр по краю</label>${z.kerb && D.kerbs.length ? `<select data-zkt style="margin-top:8px">${D.kerbs.map((k, n) => `<option value="${n}" ${n === z.kerbType ? 'selected' : ''}>${esc(k.name)}${k.price ? ' · ' + fmt(k.price) + ' ₽/шт' : ''}</option>`).join('')}</select>` : ''}</div>`;
   h += `<div class="to-btns">${z.kind === 'pave' ? `<button type="button" class="btn btn-line" data-zall>Применить ко всем площадкам</button>` : ''}<button type="button" class="btn btn-line" data-zdup>Копировать</button><button type="button" class="btn btn-line" data-zrot>Повернуть</button><button type="button" class="btn btn-line" data-zdel style="color:#c62828;border-color:#f0c9c9">Удалить</button></div>`;
@@ -1098,7 +1113,7 @@ function phRender(o = {}) {
     if (i === PH.act && sel && sel.kind === 'zone') q.zone = sel.id;   // активная площадка на фото = площадка, выбранная в панели
     const u = me.material.uniforms, z = phZoneOf(q);
     if (z) { const m = zoneMat(z); u.hasPave.value = m.map ? 1 : 0; u.pave.value = m.map || FLATN; u.paveN.value = m.normalMap || FLATN; u.base.value.copy(m.color);
-      if (m.map) u.rep.value.copy(m.map.repeat); else u.rep.value.set(1, 1); u.rot.value = (m.map ? m.map.rotation : 0) + (q.rot ? Math.PI / 2 : 0); }
+      if (m.map) u.rep.value.copy(m.map.repeat); else u.rep.value.set(1, 1); u.rot.value = (m.map ? m.map.rotation : 0) + ((q.d > q.w) !== !!q.rot && z.kind !== 'grid' ? Math.PI / 2 : 0); }
     u.photo.value = PH.tex; u.mask.value = PH.maskTex; u.mean.value = q.mean; u.wb.value.set(...PH.cast); u.gain.value = PH.gain; u.kerb.value = q.kerb ? 1 : 0; u.ke.value.set(...q.ke);
     u.guide.value = PH.guide && i === PH.act && !o.clean ? 1 : 0; u.split.value = split; u.size.value.set(q.w, q.d); u.Hi.value.copy(homography(q.pts)).invert(); setView(u);
   });

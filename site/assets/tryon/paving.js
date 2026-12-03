@@ -19,13 +19,13 @@ const hz = (x, y) => HT[((x * 1973) ^ (y * 9277) ^ (x * y * 26699)) & 65535];
 /* Геометрия форм в «единицах» u (метры). Камень k×1 единиц, период N единиц (N*u = период текстуры, м).
    Наборы из разных камней (Новый и Старый город) кладутся рядами высотой h со случайной длиной камней. */
 export const FORMS = {
-  'kirpich':      { u: .10, N: 40, k: 2, patterns: ['perevyazka', 'elka', 'elka45', 'pletenka', 'line'] },
-  'parket':       { u: .08, N: 48, k: 3, patterns: ['elka', 'elka45', 'perevyazka', 'pletenka'] },
+  'kirpich':      { u: .10, N: 40, k: 2, patterns: ['perevyazka', 'elka', 'pletenka', 'line'] },
+  'parket':       { u: .08, N: 48, k: 3, patterns: ['elka', 'perevyazka', 'pletenka'] },
   'novyj-gorod':  { u: .08, N: 50, mix: { h: 2, w: [3, 3, 2, 2, 1] }, patterns: ['haos', 'haos90'] },
   'staryj-gorod': { u: .066, N: 60, mix: { h: 2, w: [3, 3, 2, 2, 1] }, patterns: ['haos', 'haos90'] },
 };
-export const PATTERN_NAMES = { perevyazka: 'Вперевязку', elka: 'Ёлочка', elka45: 'Ёлочка 45°', pletenka: 'Плетёнка', line: 'В линию', haos: 'Хаотично', haos90: 'Хаотично поперёк' };
-export const PATTERN_ROT = { elka45: Math.PI / 4, haos90: Math.PI / 2 };
+export const PATTERN_NAMES = { perevyazka: 'Вперевязку', elka: 'Ёлочка', pletenka: 'Плетёнка', line: 'В линию', haos: 'Хаотично', haos90: 'Хаотично поперёк' };
+export const PATTERN_ROT = { elka: -Math.PI / 4, haos90: Math.PI / 2 };
 export function formSpec(slug) { return FORMS[slug] || FORMS.kirpich; }
 export function period(slug) { const f = formSpec(slug); return f.N * f.u; }
 
@@ -74,8 +74,9 @@ function chooser(slug, mode, N) {
 export function paint(rects, N, s, u, pal, seed, NY, pal2, second) {
   const W = N * s, H = (NY || N) * s, NP = W * H, r = rng(seed), ny = NY || N;
   const col = new Uint8ClampedArray(NP * 4), hgt = new Float32Array(NP), rgh = new Uint8ClampedArray(NP * 4);
-  for (let i = 0; i < NP; i++) { const n = HT[(i * 7919) & 65535]; hgt[i] = .1 + .025 * n; const c = 112 + n * 34; col[i * 4] = c + 10; col[i * 4 + 1] = c + 2; col[i * 4 + 2] = c - 14; col[i * 4 + 3] = 255; rgh[i * 4] = rgh[i * 4 + 1] = rgh[i * 4 + 2] = 250; rgh[i * 4 + 3] = 255; }
-  const pxm = s / u, j = Math.max(1.2, .0045 * pxm), bv = Math.max(1.6, .012 * pxm);
+  for (let i = 0; i < NP; i++) { const n = HT[(i * 7919) & 65535]; hgt[i] = .1 + .025 * n; const c = 66 + n * 26; col[i * 4] = c + 8; col[i * 4 + 1] = c + 2; col[i * 4 + 2] = c - 8;   // шов темнее камня: рисунок виден и с общего вида
+    col[i * 4 + 3] = 255; rgh[i * 4] = rgh[i * 4 + 1] = rgh[i * 4 + 2] = 250; rgh[i * 4 + 3] = 255; }
+  const pxm = s / u, j = Math.max(1.6, .0075 * pxm), bv = Math.max(1.6, .012 * pxm);
   for (const [rx, ry, rw, rh] of rects) {
     const P = pal2 && second(rx, ry, rw, rh, r) ? pal2 : pal;
     const A = hexRgb(pick(P, r)), B = hexRgb(pick(P, r)), k = (r() - .5) * .11, hOff = (r() - .5) * .07, tX = (r() - .5) * .05, tY = (r() - .5) * .05, n1 = r() * 64, n2 = r() * 64, rough = .82 + r() * .12, mix = .55 + r() * .35;

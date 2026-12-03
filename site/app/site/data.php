@@ -147,3 +147,12 @@ function pallet_m2_map(array $f): array {
     foreach ([60, 70, 80, 100] as $t) $out[$t] = $t <= 60 ? $base : ($f['slug'] === 'kirpich' && $t === 80 ? 8.2 : round($base * 60 / $t, 1));
     return $out;
 }
+
+/* Палитры 3D для каждой пары «форма + цвет», сняты с фото каталога (paving_palettes.json).
+   Если цвет поменяли в админке, берётся палитра из админки. */
+function form_palettes(array $colors): object {
+    $j = jdec((string)@file_get_contents(APP_DIR . '/site/paving_palettes.json')); $out = [];
+    foreach (($j['forms'] ?? []) as $form => $list) foreach ($list as $c => $pal)
+        if (isset($colors[$c]) && jenc($colors[$c]['pal']) === jenc($j['base'][$c] ?? null)) $out[$form][$c] = $pal;
+    return (object)$out;
+}

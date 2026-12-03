@@ -162,6 +162,7 @@ function tryon_data(): array {
         $kerbs[] = ['slug' => $k['slug'], 'name' => $k['name'], 'price' => $k['price'] === null ? null : (int)$k['price'], 'len' => 1.0];
     $lawn = row("SELECT p.name, p.price, p.price_unit FROM products p JOIN categories c ON c.id = p.category_id WHERE c.kind = 'lawn' AND p.visible = 1 ORDER BY p.sort LIMIT 1");
     return [
+        'fpal' => form_palettes($colors),
         'base' => base_path(), 'forms' => $forms, 'colors' => $colors, 'prices' => $prices, 'kerbs' => $kerbs,
         'lawn' => $lawn ? ['name' => $lawn['name'], 'price' => $lawn['price'] === null ? null : (int)$lawn['price'], 'unit' => $lawn['price_unit']] : null,
         'disclaimer' => setting('disclaimer'), 'phone' => setting('phone'), 'brand' => setting('brand'), 'site' => abs_url('/'),
