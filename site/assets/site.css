@@ -711,3 +711,7 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
 .ftr-b{position:relative;border-top:0}.ftr-b::before{content:"";position:absolute;left:20px;right:20px;top:0;border-top:1px solid rgba(255,255,255,.14)}
 @media(max-width:860px){.ftr-b::before{left:16px;right:16px}.sec-head>div{flex-basis:100%}}
 @media(max-width:480px){.try3d .cta-row .btn{flex:1 1 100%}}
+
+/* примерочная: раздел настроек, открытый кликом по детали дома */
+.to-sec.flash{animation:toflash 1.4s ease-out;border-radius:10px}
+@keyframes toflash{0%,35%{background:#dceefc;box-shadow:0 0 0 8px #dceefc}100%{background:transparent;box-shadow:0 0 0 8px transparent}}

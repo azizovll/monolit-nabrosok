@@ -489,6 +489,7 @@ const zonesG = new THREE.Group(); scene.add(zonesG);
 const zoneMeshes = new Map();
 let segs = [], areas = {}, kerbLen = {};
 function buildZones() {
+  clearHover();
   disposeTree(zonesG); zonesG.clear(); zoneMeshes.clear();
   rasterZones(); segs = outline();
   areas = {}; for (let i = 0; i < RS.g.length; i++) { const v = RS.g[i]; if (v) areas[v] = (areas[v] || 0) + 1; }
@@ -517,7 +518,7 @@ function buildZones() {
   redraw();
 }
 /* быстрое обновление одной зоны при перетаскивании (без бордюров) */
-function moveZoneMesh(z) { const m = zoneMeshes.get(z.id); if (!m) return; const idx = S.zones.indexOf(z); m.geometry.dispose(); m.geometry = zoneGeo(z, .03 + idx * .0004); updateHandles(); redraw(false); }
+function moveZoneMesh(z) { clearHover(); const m = zoneMeshes.get(z.id); if (!m) return; const idx = S.zones.indexOf(z); m.geometry.dispose(); m.geometry = zoneGeo(z, .03 + idx * .0004); updateHandles(); redraw(false); }
 
 /* пучки травы вдоль краёв */
 let GRASSM;
@@ -540,6 +541,7 @@ function grassTufts() {
 /* ---------- забор ---------- */
 const fenceG = new THREE.Group(); scene.add(fenceG);
 function buildFence() {
+  clearHover();
   disposeTree(fenceG); fenceG.clear();
   const T = S.fence.t; if (T === 'none') return;
   HM.fence.color.set(S.fence.c);
@@ -566,6 +568,8 @@ function buildFence() {
     } else if (T === 'prof' || T === 'brick') { const b = boxGeo(L, T === 'brick' ? H - .3 : H, .03); b.rotateY(ang); b.translate(mx, T === 'brick' ? H / 2 + .05 : H / 2 + .05, mz); slats.push(b); }
     else if (T === 'setka') { const p = new THREE.PlaneGeometry(L, H); const uv = p.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * L, uv.getY(i) * H); p.rotateY(ang); p.translate(mx, H / 2 + .05, mz); slats.push(p); }
   }
+  const shields = runs.map(r => { const L = Math.hypot(r.b[0] - r.a[0], r.b[1] - r.a[1]), g = new THREE.PlaneGeometry(Math.max(L, .01), H); g.rotateY(Math.atan2(-r.tz, r.tx)); g.translate((r.a[0] + r.b[0]) / 2, H / 2 + .05, (r.a[1] + r.b[1]) / 2); return g; });
+  if (shields.length) { const px = new THREE.Mesh(mergeGeometries(shields), PROXY_M); px.userData.proxy = true; fenceG.add(px); }
   if (geos.length) fenceG.add(mesh(mergeGeometries(geos), T === 'shtaketnik' ? HM.fencePost : HM.metal));
   if (postGeos.length) fenceG.add(mesh(mergeGeometries(postGeos), HM.brickPost));
   if (T === 'shtaketnik' || T === 'evro') { if (slats.length) { const im = new THREE.InstancedMesh(slats.geo, HM.fence, slats.length); slats.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = im.receiveShadow = true; fenceG.add(im); } }
@@ -578,6 +582,7 @@ function buildFence() {
 /* ---------- сцена целиком ---------- */
 const worldG = new THREE.Group(); scene.add(worldG);
 function buildWorld() {
+  clearHover();
   disposeTree(worldG); worldG.clear();
   worldG.add(buildHouse()); const f = houseFoot(); contact(worldG, f[2] - f[0], f[3] - f[1], (f[0] + f[2]) / 2, (f[1] + f[3]) / 2, .38, .8);
   for (const [k, x, z] of S.extras || []) { if (k === 'car') { worldG.add(car(x, z)); contact(worldG, 1.9, 4.4, x, z, .6, .5); } else if (k === 'table') worldG.add(table(x, z)); else if (k === 'gazebo') worldG.add(gazebo(x, z)); }
@@ -706,6 +711,52 @@ const clampX = v => Math.max(-S.plot.w / 2, Math.min(S.plot.w / 2, v)), clampZ =
 function zoneAt(p) { for (let i = S.zones.length - 1; i >= 0; i--) { const z = S.zones[i]; if (p.x >= z.x1 && p.x <= z.x2 && p.z >= z.z1 && p.z <= z.z2) return z; } return null; }
 function inHouse(p) { const f = houseFoot(); return p.x >= f[0] && p.x <= f[2] && p.z >= f[1] && p.z <= f[3]; }
 let op = null, draw = null, downXY = null;
+/* подсветка того, что можно менять: полупрозрачная копия детали поверх неё, материалы не трогаем */
+const hoverG = new THREE.Group(); scene.add(hoverG);
+const HOVER_M = new THREE.MeshBasicMaterial({ color: '#4fb0ff', transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -.5, polygonOffsetUnits: -1 });
+const HOVER_Z = HOVER_M.clone(); HOVER_Z.color.set('#ffffff'); HOVER_Z.opacity = .26;   // плитку только осветляем, чтобы цвет не менялся
+const HOVER_L = new THREE.LineBasicMaterial({ color: '#4fb0ff', toneMapped: false }), NOGLOW = new Set([HM.metal, HM.chimney, HM.wood]), PROXY_M = keep(new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+const PARTS = new Map([[HM.wall, 'wall'], [HM.chimney, 'wall'], [HM.metal, 'wall'], [HM.wood, 'wall'], [HM.roof, 'roof'], [HM.plinth, 'plinth'], [HM.trim, 'win'], [HM.pane, 'win'], [HM.door, 'door'], [HM.doorGlass, 'door']]);
+let hoverKey = '', hoverEv = null, hoverRaf = 0;
+function pick(e) {   // что под курсором: площадка, деталь дома или забор
+  const g = groundAt(e);
+  if (mode === 'plan') { if (!g) return null; const z = zoneAt(g); return z ? { kind: 'zone', id: z.id } : inHouse(g) ? { kind: 'house', part: 'all' } : null; }
+  const house = worldG.children[0], hits = ray.intersectObjects([...zoneMeshes.values(), ...(house ? house.children : []), ...fenceG.children], false);
+  let seeThrough = null;   // промежутки между досками: забор, если за ним нет ничего редактируемого
+  for (const { object: o } of hits) {
+    if (o.parent === fenceG) { if (o.userData.proxy || S.fence.t === 'setka') { seeThrough = { kind: 'fence' }; continue; } return { kind: 'fence' }; }
+    return o.userData.zone ? { kind: 'zone', id: o.userData.zone } : { kind: 'house', part: PARTS.get(o.material) || 'wall' };
+  }
+  return seeThrough;
+}
+function hoverEmpty() { hoverG.children.forEach(o => { if (o.isLine) o.geometry.dispose(); }); hoverG.clear(); }   // геометрия остальных копий общая с домом, её не трогаем
+function clearHover() { if (!hoverKey) return; hoverKey = ''; hoverEmpty(); renderer.domElement.style.cursor = ''; redraw(false); }
+function showHover(h) {
+  const key = h ? h.kind + (h.id || h.part || '') : ''; if (key === hoverKey) return;
+  hoverKey = key; hoverEmpty(); redraw(false); if (!h) return;
+  const src = h.kind === 'zone' ? [zoneMeshes.get(h.id)] : h.kind === 'fence' ? fenceG.children : worldG.children[0].children.filter(o => h.part === 'all' || PARTS.get(o.material) === h.part && !NOGLOW.has(o.material));
+  const HL = h.kind === 'zone' ? HOVER_Z : HOVER_M;
+  if (h.kind === 'zone') { const z = S.zones.find(q => q.id === h.id), g = new THREE.BufferGeometry().setFromPoints([[z.x1, z.z1], [z.x2, z.z1], [z.x2, z.z2], [z.x1, z.z2], [z.x1, z.z1]].map(([x, y]) => new THREE.Vector3(x, .11, y))); hoverG.add(new THREE.Line(g, HOVER_L)); }
+  for (const o of src) { if (!o || o.userData.proxy) continue;
+    const m = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, HL, o.count) : new THREE.Mesh(o.geometry, HL);
+    if (o.isInstancedMesh) m.instanceMatrix = o.instanceMatrix;
+    o.updateWorldMatrix(true, false); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.renderOrder = 5; hoverG.add(m); }
+}
+function hoverTick() {
+  hoverRaf = 0; const e = hoverEv; if (!e || op || tween || isClean()) return;
+  if (mode === 'plan' && draw) { clearHover(); renderer.domElement.style.cursor = 'crosshair'; return; }
+  const h = pick(e); showHover(h); renderer.domElement.style.cursor = h ? (mode === 'plan' ? 'move' : 'pointer') : '';
+}
+view.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  if (e.target !== renderer.domElement || e.buttons) { hoverEv = null; clearHover(); return; }
+  hoverEv = e; if (!hoverRaf) hoverRaf = requestAnimationFrame(hoverTick);
+});
+view.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; hoverEv = null; clearHover(); });
+renderer.domElement.addEventListener('wheel', clearHover, { passive: true });
+/* клик по детали: открыть её настройки; на телефоне деталь на мгновение подсвечивается */
+function openPart(part) { const el = part && $(`[data-part="${part}"]`, body); if (!el) return; el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+let flashT = 0; function flashHover(h) { showHover(h); clearTimeout(flashT); flashT = setTimeout(clearHover, 600); }
 /* магнит: край прилипает к краям других площадок, дома и участка */
 function magnet(edges, axis, self) {
   const c = [axis === 'x' ? -S.plot.w / 2 : -S.plot.d / 2, axis === 'x' ? S.plot.w / 2 : S.plot.d / 2];
@@ -762,8 +813,10 @@ window.addEventListener('pointerup', e => {
     commit(); renderPanel(); return;
   }
   if (e.target === renderer.domElement && moved < 6) {   // простой клик: выделить
-    const p = groundAt(e); if (!p) return; const hit = zoneAt(p);
-    if (hit) select({ kind: 'zone', id: hit.id }); else if (inHouse(p)) select({ kind: 'house' }); else if (mode === 'plan') select(null);
+    const h = pick(e);
+    if (!h) { if (mode === 'plan') select(null); return; }
+    if (h.kind === 'zone') select({ kind: 'zone', id: h.id }); else if (h.kind === 'house') { select({ kind: 'house' }); openPart(h.part); } else { sel = null; updateHandles(); openTab('fence'); }
+    if (e.pointerType === 'touch') flashHover(h);
   }
 });
 window.addEventListener('keydown', e => {
@@ -812,11 +865,11 @@ function renderPanel() {
   } else if (tab === 'house') {
     const fc = h.facade.m === 'brick' ? BRICK_COLORS : h.facade.m === 'wood' || h.facade.m === 'siding' ? (h.facade.m === 'wood' ? WOOD_COLORS : FACADE_COLORS) : FACADE_COLORS;
     html += `<div class="to-sec"><h3>Дом</h3><div class="to-cards">${Object.entries(HOUSES).map(([k, o]) => card('data-house', k, h.type, o.name, o.sub)).join('')}</div></div>`;
-    html += `<div class="to-sec"><h3>Фасад</h3>${seg('data-fm', Object.entries(FACADE_MATS), h.facade.m)}<div class="to-row" style="margin-top:10px"><b>Цвет</b><span>${esc(nameOf(fc, h.facade.c))}</span></div>${dots(fc, h.facade.c, 'data-fc', true)}</div>`;
-    html += `<div class="to-sec"><h3>Крыша</h3>${seg('data-rm', Object.entries(ROOF_MATS), h.roof.m)}<div class="to-row" style="margin-top:10px"><b>Цвет</b><span>${esc(nameOf(RAL, h.roof.c))}</span></div>${dots(RAL, h.roof.c, 'data-rc', true)}</div>`;
-    html += `<div class="to-sec"><div class="to-row"><b>Цоколь и ступени</b><span>${esc(nameOf(PLINTH_COLORS, h.plinth))}</span></div>${dots(PLINTH_COLORS, h.plinth, 'data-pc')}</div>`;
-    html += `<div class="to-sec"><div class="to-row"><b>Окна</b><span>${esc(nameOf(WIN_COLORS, h.win))}</span></div>${dots(WIN_COLORS, h.win, 'data-wc')}<div style="margin-top:10px">${seg('data-cur', Object.entries(CURTAINS), h.cur || 'tulle')}</div></div>`;
-    html += `<div class="to-sec"><div class="to-row"><b>Дверь</b><span>${esc(nameOf(DOOR_COLORS, h.door))}</span></div>${dots(DOOR_COLORS, h.door, 'data-dc')}</div>`;
+    html += `<div class="to-sec" data-part="wall"><h3>Фасад</h3>${seg('data-fm', Object.entries(FACADE_MATS), h.facade.m)}<div class="to-row" style="margin-top:10px"><b>Цвет</b><span>${esc(nameOf(fc, h.facade.c))}</span></div>${dots(fc, h.facade.c, 'data-fc', true)}</div>`;
+    html += `<div class="to-sec" data-part="roof"><h3>Крыша</h3>${seg('data-rm', Object.entries(ROOF_MATS), h.roof.m)}<div class="to-row" style="margin-top:10px"><b>Цвет</b><span>${esc(nameOf(RAL, h.roof.c))}</span></div>${dots(RAL, h.roof.c, 'data-rc', true)}</div>`;
+    html += `<div class="to-sec" data-part="plinth"><div class="to-row"><b>Цоколь и ступени</b><span>${esc(nameOf(PLINTH_COLORS, h.plinth))}</span></div>${dots(PLINTH_COLORS, h.plinth, 'data-pc')}</div>`;
+    html += `<div class="to-sec" data-part="win"><div class="to-row"><b>Окна</b><span>${esc(nameOf(WIN_COLORS, h.win))}</span></div>${dots(WIN_COLORS, h.win, 'data-wc')}<div style="margin-top:10px">${seg('data-cur', Object.entries(CURTAINS), h.cur || 'tulle')}</div></div>`;
+    html += `<div class="to-sec" data-part="door"><div class="to-row"><b>Дверь</b><span>${esc(nameOf(DOOR_COLORS, h.door))}</span></div>${dots(DOOR_COLORS, h.door, 'data-dc')}</div>`;
     html += `<p class="to-note">Дом можно передвинуть в режиме «План».</p>`;
   } else if (tab === 'fence') {
     html += `<div class="to-sec"><h3>Забор</h3><div class="to-cards">${Object.entries(FENCE_TYPES).map(([k, n]) => card('data-ft', k, S.fence.t, n)).join('')}</div></div>`;
@@ -979,7 +1032,7 @@ $('[data-foot]').addEventListener('click', e => { if (e.target.closest('[data-se
 $$('.to-tools [data-shot]').forEach(b => b.addEventListener('click', saveShot));
 
 /* ---------- картинка, ссылка, заявка ---------- */
-function render3() { if (PH.on && PH.img) return phSnapshot(); const hs = handlesG.visible; handlesG.visible = false; renderer.render(scene, camera); handlesG.visible = hs; redraw(false); return renderer.domElement; }
+function render3() { if (PH.on && PH.img) return phSnapshot(); clearHover(); const hs = handlesG.visible; handlesG.visible = false; renderer.render(scene, camera); handlesG.visible = hs; redraw(false); return renderer.domElement; }
 function snapshot(maxW = 1600, list = true) {
   const src = render3(), k = Math.min(1, maxW / src.width), W = Math.round(src.width * k), H = Math.round(src.height * k), u = Math.round(Math.max(44, W * .045));
   const m = document.createElement('canvas').getContext('2d'), fs = Math.max(12, Math.round(u * .26)), ls = Math.round(fs * 1.12); m.font = `500 ${fs}px Onest, Arial`;
@@ -1298,6 +1351,7 @@ function phText() { return PH.quads.map((q, i) => `площадка ${i + 1}: ${
 const cv = $('[data-cv]'), splitEl = $('[data-split]'); let cvT = 0, fsOn = false;
 function cvWake() { cv.classList.remove('idle'); clearTimeout(cvT); cvT = setTimeout(() => cv.classList.add('idle'), 2500); }
 function cleanOn() {
+  clearHover();
   view.classList.add('clean'); cv.hidden = false; const photo = PH.on && PH.img;
   $('[data-cv-cmp]').hidden = !photo; $('[data-cv-share]').hidden = !(navigator.share || navigator.clipboard);
   if (sel) { const s = sel; sel = null; updateHandles(); sel = s; }
