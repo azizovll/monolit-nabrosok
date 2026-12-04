@@ -1,10 +1,10 @@
 <?php $tel = setting('phone_tel'); ?>
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="<?= e(url('assets/img/hero-stendy.webp')) ?>"><img src="<?= e(url('assets/img/hero-stendy.jpg')) ?>" alt="" width="1280" height="750" fetchpriority="high"></picture></div>
+  <div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="<?= e(asset('assets/img/hero-stendy.webp')) ?>"><img src="<?= e(asset('assets/img/hero-stendy.jpg')) ?>" alt="" width="1280" height="860" fetchpriority="high"></picture></div>
   <div class="wrap hero-in">
     <div>
-      <span class="badge"><i></i>Своё производство в Пскове · более 20 лет</span>
-      <h1>Брусчатка и ЖБИ <span>от производителя</span> без наценки посредников</h1>
+      <p class="hero-k">Свой завод в Пскове, больше 20 лет</p>
+      <h1>Брусчатка и ЖБИ <span>от производителя</span> без наценки посредников</h1>
       <p class="sub">Тротуарная плитка от <?= number_format($minPave, 0, ',', ' ') ?> ₽/м², кольца колодезные, плиты, люки и бордюры с завода на Карбышева, 26а. Посчитаем за 15 минут и привезём манипулятором.</p>
       <div class="cta">
         <a class="btn btn-brand" href="<?= e(url('raschet/')) ?>">Рассчитать стоимость</a>
@@ -15,13 +15,11 @@
       </ul>
     </div>
     <div class="price-card">
-      <div class="pic"><picture><source type="image/webp" srcset="<?= e(url('assets/img/foto-4.webp')) ?>"><img src="<?= e(url('assets/img/foto-4.jpg')) ?>" alt="Брусчатка Монолит-Вест на площадке" width="800" height="524" loading="lazy"></picture></div>
       <div class="body">
-        <h3>Цены завода</h3>
-        <?php foreach ($forms as $f): ?><a class="row" href="<?= e(url($f['url'])) ?>">Брусчатка «<?= e($f['name']) ?>»<b>от <?= number_format($f['min_price'], 0, ',', ' ') ?> ₽/м²</b></a><?php endforeach; ?>
-        <?php foreach (array_slice($popular, 0, 2) as $p): ?><a class="row" href="<?= e(url($p['url'])) ?>"><?= e($p['name']) ?><b><?= $p['price'] ? number_format((int)$p['price'], 0, ',', ' ') . ' ₽' : 'по запросу' ?></b></a><?php endforeach; ?>
+        <h3>Цены завода</h3><small class="muted"><?= e(price_date_text()) ?></small>
+        <?php foreach ($forms as $f): ?><a class="row" href="<?= e(url($f['url'])) ?>"><i><?= picture(jdec($f['images'])[0] ?? '', '', '48px') ?></i><span>«<?= e($f['name']) ?>»</span><b>от <?= number_format($f['min_price'], 0, ',', ' ') ?> ₽/м²</b></a><?php endforeach; ?>
+        <?php foreach (array_slice($popular, 0, 2) as $p): ?><a class="row" href="<?= e(url($p['url'])) ?>"><i><?= picture($p['images_a'][0] ?? '', '', '48px') ?></i><span><?= e(str_replace('-', '‑', $p['name'])) ?></span><b><?= $p['price'] ? number_format((int)$p['price'], 0, ',', ' ') . ' ₽' : 'по запросу' ?></b></a><?php endforeach; ?>
         <button class="btn btn-line btn-wide" type="button" data-lead="callback" data-title="Расчёт на мой участок">Получить расчёт на мой участок</button>
-        <small class="muted"><?= e(price_date_text()) ?></small>
       </div>
     </div>
   </div>

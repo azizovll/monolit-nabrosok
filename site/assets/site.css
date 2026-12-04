@@ -682,3 +682,32 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
   .hdr:has(.hdr-r .btn-max) :is(.hdr-in,.hdr-r){gap:10px}
 }
 @media(min-width:1181px) and (max-width:1239px){.hdr:has(.hdr-r .btn-max) .logo small{display:none}}
+
+/* ---------- первый экран: стенды с вывесками целиком и резко, карточка цен без второго фото ---------- */
+.hero{background:#17120f}
+.hero-bg{left:26%;overflow:hidden}.hero .hero-bg img{animation:none}
+.hero-bg img{object-position:center 12%}
+.hero-bg::after{background:linear-gradient(90deg,#17120f 0,rgba(23,18,15,.84) 20%,rgba(23,18,15,.22) 48%,rgba(23,18,15,.08) 100%),linear-gradient(0deg,rgba(23,18,15,.55),transparent 34%)}
+.hero-in{grid-template-columns:minmax(0,1fr) 396px;gap:56px;padding-block:56px 60px;min-height:min(720px,calc(100vh - 107px))}
+.hero-k{margin:0;font-weight:600;font-size:16px;color:#e9dfd9}
+.hero h1{margin:16px 0 0;font-size:clamp(34px,4vw,54px);line-height:1.07;letter-spacing:-.025em;text-shadow:0 2px 24px rgba(23,18,15,.5)}
+.hero h1 span{color:#f3b588}
+.hero .sub{color:#eee5e0;max-width:540px;text-shadow:0 1px 14px rgba(23,18,15,.7)}
+.hero .chips{margin-top:34px;gap:10px 26px;color:#f1e9e4;text-shadow:0 1px 12px rgba(23,18,15,.8)}.hero .chips li::before{color:#f3b588}
+.hero .btn-ghost{background:rgba(23,18,15,.45)}
+.price-card{border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.price-card .body{padding:22px 22px 20px}
+.price-card h3{font-size:21px;margin:0}.price-card .muted{display:block;font-size:13px;margin:3px 0 10px}
+.price-card .row{display:grid;grid-template-columns:48px 1fr auto;gap:13px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink);line-height:1.3}
+.price-card .row:first-of-type{border-top:1px solid var(--line)}
+.price-card .row i{display:block;width:48px;height:48px;border-radius:9px;overflow:hidden;background:#eee}.price-card .row i img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.price-card .row:hover i img{transform:scale(1.08)}
+.price-card .row b{font-size:16px}
+.price-card .btn{margin:16px 0 0}
+@media(max-width:1100px){.hero-in{grid-template-columns:minmax(0,1fr) 372px;gap:32px}}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr;min-height:0;padding-block:34px 40px;gap:30px}.hero-bg{left:0;bottom:auto;height:560px}.hero-bg img{object-position:30% 0}
+  .hero-bg::after{background:linear-gradient(180deg,rgba(23,18,15,.62),rgba(23,18,15,.74) 45%,#17120f)}.hero h1{margin-top:10px}.hero .cta{margin-top:24px}.hero .chips{margin-top:24px}}
+/* мелочи по всему сайту */
+.sec-head>div{flex:1 1 560px}.sec-head>.btn{flex:none}
+.ftr-b{position:relative;border-top:0}.ftr-b::before{content:"";position:absolute;left:20px;right:20px;top:0;border-top:1px solid rgba(255,255,255,.14)}
+@media(max-width:860px){.ftr-b::before{left:16px;right:16px}.sec-head>div{flex-basis:100%}}
+@media(max-width:480px){.try3d .cta-row .btn{flex:1 1 100%}}
