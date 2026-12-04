@@ -1,34 +1,45 @@
 <?php $tel = setting('phone_tel'); ?>
 <section class="hero">
-  <div class="wrap">
-    <div class="hero-t">
-      <p class="hero-k">Завод в Пскове, работаем больше 20 лет</p>
-      <h1>Брусчатка и ЖБИ <span>от производителя</span> без наценки посредников</h1>
-      <p class="sub">Тротуарная плитка от <?= number_format($minPave, 0, ',', ' ') ?> ₽/м², кольца колодезные, плиты, люки и бордюры с завода на Карбышева, 26а. Посчитаем за 15 минут и привезём манипулятором.</p>
+  <div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="<?= e(url('assets/img/hero-stendy.webp')) ?>"><img src="<?= e(url('assets/img/hero-stendy.jpg')) ?>" alt="" width="1280" height="750" fetchpriority="high"></picture></div>
+  <div class="wrap hero-in">
+    <div>
+      <span class="badge"><i></i>Своё производство в Пскове · более 20 лет</span>
+      <h1>Брусчатка и ЖБИ <span>от производителя</span> без наценки посредников</h1>
+      <p class="sub">Тротуарная плитка от <?= number_format($minPave, 0, ',', ' ') ?> ₽/м², кольца колодезные, плиты, люки и бордюры с завода на Карбышева, 26а. Посчитаем за 15 минут и привезём манипулятором.</p>
       <div class="cta">
         <a class="btn btn-brand" href="<?= e(url('raschet/')) ?>">Рассчитать стоимость</a>
-        <a class="btn btn-line" href="tel:<?= e($tel) ?>" data-goal="phone">Позвонить</a>
+        <a class="btn btn-ghost" href="tel:<?= e($tel) ?>" data-goal="phone">Позвонить</a>
       </div>
-      <ul class="ticks hero-ticks"><li>Плитка по ГОСТ 17608-2017</li><li>Образцы всех цветов на площадке</li></ul>
+      <ul class="chips">
+        <li>Плитка по ГОСТ 17608-2017</li><li>Образцы всех цветов на площадке</li><li>Доставка и выгрузка манипулятором</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="pic"><picture><source type="image/webp" srcset="<?= e(url('assets/img/foto-4.webp')) ?>"><img src="<?= e(url('assets/img/foto-4.jpg')) ?>" alt="Брусчатка Монолит-Вест на площадке" width="800" height="524" loading="lazy"></picture></div>
+      <div class="body">
+        <h3>Цены завода</h3>
+        <?php foreach ($forms as $f): ?><a class="row" href="<?= e(url($f['url'])) ?>">Брусчатка «<?= e($f['name']) ?>»<b>от <?= number_format($f['min_price'], 0, ',', ' ') ?> ₽/м²</b></a><?php endforeach; ?>
+        <?php foreach (array_slice($popular, 0, 2) as $p): ?><a class="row" href="<?= e(url($p['url'])) ?>"><?= e($p['name']) ?><b><?= $p['price'] ? number_format((int)$p['price'], 0, ',', ' ') . ' ₽' : 'по запросу' ?></b></a><?php endforeach; ?>
+        <button class="btn btn-line btn-wide" type="button" data-lead="callback" data-title="Расчёт на мой участок">Получить расчёт на мой участок</button>
+        <small class="muted"><?= e(price_date_text()) ?></small>
+      </div>
     </div>
   </div>
-  <a class="hero-pic" href="<?= e(url('bruschatka/parket/?cvet=osen')) ?>"><picture><source type="image/webp" srcset="<?= e(asset('assets/img/hero-plitka-640.webp')) ?> 640w, <?= e(asset('assets/img/hero-plitka.webp')) ?> 1120w" sizes="(max-width: 900px) 100vw, 50vw"><img src="<?= e(asset('assets/img/hero-plitka.jpg')) ?>" alt="Брусчатка «Паркет», цвет «Осень», уложена ёлочкой" width="1120" height="1094" fetchpriority="high"></picture><span>«Паркет», цвет «Осень»</span></a>
 </section>
 
-<section class="pstrip">
-  <div class="wrap">
-    <div class="pstrip-h"><h2>Цены завода</h2><small class="muted"><?= e(price_date_text()) ?></small></div>
-    <div class="pstrip-g">
-      <?php foreach ($forms as $f): ?><a href="<?= e(url($f['url'])) ?>"><span>Брусчатка «<?= e($f['name']) ?>»</span><b><small>от</small> <?= number_format($f['min_price'], 0, ',', ' ') ?> ₽<small>/м²</small></b></a><?php endforeach; ?>
-      <?php foreach (array_slice($popular, 0, 2) as $p): ?><a href="<?= e(url($p['url'])) ?>"><span><?= e($p['name']) ?></span><b><?= $p['price'] ? number_format((int)$p['price'], 0, ',', ' ') . ' ₽' : 'по запросу' ?></b></a><?php endforeach; ?>
-    </div>
+<section class="stats">
+  <div class="wrap stats-in">
+    <div class="stat"><b data-count="20">20+</b><span>лет производим брусчатку и ЖБИ</span></div>
+    <div class="stat"><b>1 из 2</b><span>сертифицированных производителей в области</span></div>
+    <div class="stat"><b>50</b><span>видов плитки: <?= count($forms) ?> формы, одноцветные и колормикс</span></div>
+    <div class="stat"><b>15 минут</b><span>и у вас расчёт с доставкой</span></div>
   </div>
 </section>
 
 <section class="sec" id="katalog">
   <div class="wrap">
     <div class="sec-head">
-      <div><h2>Подберите плитку для двора, дорожек и парковки</h2>
+      <div><h2>Подберите плитку для двора, дорожек и парковки</h2>
         <p class="lead">Цена за м² без скрытых доплат. Бетон В25, морозостойкость F₂200: не крошится после зимы.</p></div>
       <a class="btn btn-line" href="<?= e(url('bruschatka/')) ?>">Все формы и цвета</a>
     </div>
@@ -44,18 +55,6 @@
     <?php if ($lawn): ?>
       <a class="strip-link" href="<?= e(url('gazonnaya-reshetka/')) ?>"><b>Новинка: газонная решётка</b><span>Парковка на газоне без луж и колеи<?= $lawn['min_price'] ? ', ' . number_format($lawn['min_price'], 0, ',', ' ') . ' ₽/' . e((string)val('SELECT price_unit FROM products WHERE category_id = ? AND visible = 1 ORDER BY sort LIMIT 1', [$lawn['id']])) : '' ?> →</span></a>
     <?php endif; ?>
-  </div>
-</section>
-
-<section class="sec cvet-sec">
-  <div class="wrap">
-    <h2>Так наша плитка выглядит на солнце</h2>
-    <p class="lead">Четыре колормикса на настоящих фото. В каждом камне смешано несколько оттенков.</p>
-    <div class="cvet-g">
-      <?php foreach (['osen' => ['Осень', 'Красный, охра и бордо'], 'yantar' => ['Янтарь', 'Оранжевый с тёмными разводами'], 'klinker' => ['Клинкер', 'Кирпичный и графит'], 'step' => ['Степь', 'Песочный и оливковый']] as $slug => [$name, $note]): ?>
-        <a href="<?= e(url('bruschatka/parket/?cvet=' . $slug)) ?>"><picture><source type="image/webp" srcset="<?= e(asset("assets/img/cvet-$slug.webp")) ?>"><img src="<?= e(asset("assets/img/cvet-$slug.jpg")) ?>" alt="Брусчатка «Паркет», цвет «<?= e($name) ?>»" width="600" height="770" loading="lazy"></picture><span><b><?= e($name) ?></b><small><?= e($note) ?></small></span></a>
-      <?php endforeach; ?>
-    </div>
   </div>
 </section>
 
@@ -105,7 +104,8 @@
 
 <section class="sec why-sec">
   <div class="wrap why">
-    <div class="why-pic"><picture><source type="image/webp" srcset="<?= e(url('assets/img/foto-7.webp')) ?>"><img src="<?= e(url('assets/img/foto-7.jpg')) ?>" alt="Производство Монолит-Вест" width="800" height="524" loading="lazy"></picture></div>
+    <div class="why-pic"><picture><source type="image/webp" srcset="<?= e(url('assets/img/foto-7.webp')) ?>"><img src="<?= e(url('assets/img/foto-7.jpg')) ?>" alt="Производство Монолит-Вест" width="800" height="524" loading="lazy"></picture>
+      <div class="cert"><b>Сертифицированная продукция</b><small>Один из двух сертифицированных производителей в области</small></div></div>
     <div>
       <h2>Покупаете у завода, а не у перекупщика</h2>
       <div class="feat">
@@ -115,12 +115,6 @@
         <div><b>Выбор вживую</b><p>На площадке уложены образцы всех цветов: цвет на экране всегда немного отличается.</p></div>
       </div>
     </div>
-  </div>
-  <div class="wrap stats-in">
-    <div class="stat"><b data-count="20">20+</b><span>лет производим брусчатку и ЖБИ</span></div>
-    <div class="stat"><b>1 из 2</b><span>сертифицированных производителей в области</span></div>
-    <div class="stat"><b>50</b><span>видов плитки: <?= count($forms) ?> формы, одноцветные и колормикс</span></div>
-    <div class="stat"><b>15 минут</b><span>и у вас расчёт с доставкой</span></div>
   </div>
 </section>
 
