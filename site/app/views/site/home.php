@@ -29,7 +29,7 @@
   <div class="wrap stats-in">
     <div class="stat"><b data-count="20">20+</b><span>лет производим брусчатку и ЖБИ</span></div>
     <div class="stat"><b>1 из 2</b><span>сертифицированных производителей в области</span></div>
-    <div class="stat"><b>50</b><span>видов плитки: <?= count($forms) ?> формы, одноцветные и колормикс</span></div>
+    <div class="stat"><b>50+</b><span>видов плитки: <?= count($forms) ?> формы, одноцветные и колормикс</span></div>
     <div class="stat"><b>15 минут</b><span>и у вас расчёт с доставкой</span></div>
   </div>
 </section>
