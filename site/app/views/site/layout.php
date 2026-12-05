@@ -1,9 +1,10 @@
 <?php
 $nav = [
-    'bruschatka/' => 'Брусчатка', 'gazonnaya-reshetka/' => 'Газонная решётка', 'zhbi/' => 'ЖБИ',
-    'raschet/' => 'Расчёт', '3d/' => '3D-примерочная', 'dostavka/' => 'Доставка', 'kontakty/' => 'Контакты',
+    'bruschatka/' => 'Брусчатка', 'zhbi/bordyury/' => 'Бордюры', 'zhbi/kolca/' => 'Кольца', 'zhbi/' => 'ЖБИ',
+    'gazonnaya-reshetka/' => 'Газонная решётка', '3d/' => 'Примерочная', 'kontakty/' => 'Контакты',
 ];
 $cur = ltrim($path, '/');
+$curNav = ''; foreach (array_keys($nav) as $u) if (str_starts_with($cur, $u) && strlen($u) > strlen($curNav)) $curNav = $u;   // подсвечиваем самый точный раздел
 $max = setting('max_url');
 $tel = setting('phone_tel');
 $draft = setting('noindex', '1') === '1';
@@ -44,9 +45,9 @@ $draft = setting('noindex', '1') === '1';
     </a>
     <nav class="menu" id="menu" aria-label="Разделы">
       <?php foreach ($nav as $u => $label): ?>
-        <a href="<?= e(url($u)) ?>"<?= str_starts_with($cur, $u) ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+        <a href="<?= e(url($u)) ?>"<?= $u === $curNav ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
       <?php endforeach; ?>
-      <a class="menu-extra" href="<?= e(url('o-kompanii/')) ?>">О компании</a>
+      <a class="menu-extra" href="<?= e(url('dostavka/')) ?>">Доставка и оплата</a><a class="menu-extra" href="<?= e(url('o-kompanii/')) ?>">О компании</a>
       <div class="menu-call"><a class="btn btn-line" href="tel:<?= e(setting('phone_tel')) ?>" data-goal="phone">Позвонить</a><a class="btn btn-brand" href="<?= e(url('raschet/')) ?>">Рассчитать</a></div>
     </nav>
     <div class="hdr-r">

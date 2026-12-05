@@ -1,6 +1,6 @@
 <?php $tel = setting('phone_tel'); ?>
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="<?= e(asset('assets/img/hero-stendy.webp')) ?>"><img src="<?= e(asset('assets/img/hero-stendy.jpg')) ?>" alt="" width="1280" height="860" fetchpriority="high"></picture></div>
+  <div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="<?= e(asset('assets/img/hero-stendy.webp')) ?>"><img src="<?= e(asset('assets/img/hero-stendy.jpg')) ?>" alt="" width="1280" height="592" fetchpriority="high"></picture></div>
   <div class="wrap hero-in">
     <div>
       <p class="hero-k">Свой завод в Пскове, больше 20 лет</p>
@@ -26,14 +26,22 @@
   </div>
 </section>
 
-<section class="stats">
-  <div class="wrap stats-in">
-    <div class="stat"><b data-count="20">20+</b><span>лет производим брусчатку и ЖБИ</span></div>
-    <div class="stat"><b>1 из 2</b><span>сертифицированных производителей в области</span></div>
-    <div class="stat"><b>50+</b><span>видов плитки: <?= count($forms) ?> формы, одноцветные и колормикс</span></div>
-    <div class="stat"><b>15 минут</b><span>и у вас расчёт с доставкой</span></div>
+<section class="prod-strip">
+  <div class="wrap">
+    <div class="ps-g">
+      <?php
+        $byS = array_column($cats, null, 'slug');
+        $pz = [['bruschatka/', 'Брусчатка', jdec($forms[0]['images'])[0] ?? '', 'от ' . number_format($minPave, 0, ',', ' ') . ' ₽/м²', '4 формы, 50+ видов']];
+        foreach ([['bordyury', 'Бордюры', 'бортовой камень'], ['kolca', 'Кольца колодезные', 'для колодцев и септиков']] as [$sl, $nm, $sub]) if (isset($byS[$sl])) $pz[] = [$byS[$sl]['url'], $nm, $byS[$sl]['img'], 'от ' . number_format($byS[$sl]['min_price'], 0, ',', ' ') . ' ₽', $sub];
+        $zmin = min(array_filter(array_column(array_filter($cats, fn($c) => !in_array($c['slug'], ['bordyury', 'kolca'], true)), 'min_price'))); $pz[] = ['zhbi/', 'ЖБИ', ($byS['fbs']['img'] ?? ''), 'от ' . number_format($zmin, 0, ',', ' ') . ' ₽', 'плиты, люки, ФБС'];
+        if ($lawn) $pz[] = ['gazonnaya-reshetka/', 'Газонная решётка', $lawn['img'], 'от ' . number_format($lawn['min_price'], 0, ',', ' ') . ' ₽', 'парковка на газоне'];
+        foreach ($pz as [$u, $nm, $img, $pr, $sub]): ?>
+        <a class="ps" href="<?= e(url($u)) ?>"><i><?= $img ? picture($img, $nm, '96px') : '<img src="' . e(asset('assets/img/gazon-ill.jpg')) . '" alt="">' ?></i><span><b><?= e($nm) ?></b><small><?= e($sub) ?></small><em><?= e($pr) ?></em></span></a>
+      <?php endforeach; ?>
+    </div>
   </div>
 </section>
+
 
 <section class="sec" id="katalog">
   <div class="wrap">
@@ -114,6 +122,15 @@
         <div><b>Выбор вживую</b><p>На площадке уложены образцы всех цветов: цвет на экране всегда немного отличается.</p></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap stats-in">
+    <div class="stat"><b data-count="20">20+</b><span>лет производим брусчатку и ЖБИ</span></div>
+    <div class="stat"><b>1 из 2</b><span>сертифицированных производителей в области</span></div>
+    <div class="stat"><b>50+</b><span>видов плитки: <?= count($forms) ?> формы, одноцветные и колормикс</span></div>
+    <div class="stat"><b>15 минут</b><span>и у вас расчёт с доставкой</span></div>
   </div>
 </section>
 

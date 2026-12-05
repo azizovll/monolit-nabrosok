@@ -68,7 +68,7 @@ p{margin:0 0 12px}
 .burger span,.burger span::before,.burger span::after{position:absolute;left:12px;width:18px;height:2px;background:var(--ink);border-radius:2px;transition:transform .25s,opacity .2s}
 .burger span{top:21px}.burger span::before{content:"";top:-6px;left:0}.burger span::after{content:"";top:6px;left:0}
 .burger[aria-expanded=true] span{background:transparent}.burger[aria-expanded=true] span::before{transform:translateY(6px) rotate(45deg)}.burger[aria-expanded=true] span::after{transform:translateY(-6px) rotate(-45deg)}
-@media(max-width:1180px){
+@media(max-width:1360px){
   .menu{position:fixed;left:0;right:0;top:var(--hh,72px);bottom:0;background:#fff;flex-direction:column;justify-content:flex-start;padding:16px;gap:2px;opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .25s,transform .25s,visibility 0s .25s;overflow-y:auto}
   .menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s}
   .menu a{font-size:19px;padding:14px 12px;border-bottom:1px solid var(--line);border-radius:0}
@@ -77,7 +77,7 @@ p{margin:0 0 12px}
   /* размытие фона у шапки делает её «контейнером» для fixed-меню: меню сжималось до 32 px */
   .hdr{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
 }
-@media(max-width:1180px){.hdr-r{margin-left:auto}}
+@media(max-width:1360px){.hdr-r{margin-left:auto}}
 @media(max-width:760px){.hdr-phone,.hdr-cta{display:none}.hdr-in{height:62px;gap:10px}.logo img{height:34px}.logo b{font-size:16px}.logo small{font-size:9.5px;letter-spacing:.04em}}
 
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--mute);padding-top:18px}
@@ -631,7 +631,7 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
   .btn:active,.tbtn:active,.dot-b:active,.to-card:active,.to-zone:active{transform:scale(.97)}
   .cert,.badge i{animation:none}
 }
-@media(max-width:1180px){
+@media(max-width:1360px){
   .menu{bottom:0;padding-bottom:calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
   body.menu-open .mbar{display:none}
   .menu .menu-call{display:flex;gap:8px;margin-top:18px}.menu .menu-call .btn{flex:1;font-size:16px;font-weight:800;padding:14px 10px;border-radius:14px;justify-content:center}.menu .menu-call .btn-brand{color:#fff;border:0}.menu .menu-call .btn-line{color:var(--ink);border:2px solid var(--ink)}
@@ -661,7 +661,7 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
 
 /* ---------- аккуратность ---------- */
 /* шапка держится в общей сетке; «Расчёт» в меню не повторяет кнопку «Рассчитать» */
-@media(min-width:1181px){.menu a{padding:8px}.menu a[href$="/raschet/"]{display:none}.hdr-in{gap:14px}}
+@media(min-width:1361px){.menu a{padding:8px}.menu a[href$="/raschet/"]{display:none}.hdr-in{gap:14px}}
 /* галочки: вторая строка ровно под первой */
 .ticks li,.chips li{position:relative;padding-left:25px}
 .ticks li::before,.chips li::before{position:absolute;left:2px;top:.26em;margin:0;transform:rotate(-45deg)}
@@ -674,14 +674,14 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
   .prow .price{text-align:right}.prow .btn{width:100%;padding-left:8px;padding-right:8px}
 }
 @media(max-width:760px){body.at-cta .mbar{display:none}}
-@media(min-width:1181px){
+@media(min-width:1361px){
   .menu a{padding:8px 7px}
   .hdr:has(.hdr-r .btn-max) .menu a{padding:8px 5px;font-size:14px}
   .hdr:has(.hdr-r .btn-max) .menu{gap:2px}
   .hdr:has(.hdr-r .btn-max) .logo small{letter-spacing:0}
   .hdr:has(.hdr-r .btn-max) :is(.hdr-in,.hdr-r){gap:10px}
 }
-@media(min-width:1181px) and (max-width:1239px){.hdr:has(.hdr-r .btn-max) .logo small{display:none}}
+@media(min-width:1361px) and (max-width:1239px){.hdr:has(.hdr-r .btn-max) .logo small{display:none}}
 
 /* ---------- первый экран: стенды с вывесками целиком и резко, карточка цен без второго фото ---------- */
 .hero{background:#17120f}
@@ -754,3 +754,15 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
 .mb-max{color:var(--max);font:800 12.5px var(--f);letter-spacing:.02em}
 .mbar.down{transform:translateY(110%)}
 @media(max-width:760px){body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
+
+/* разделы продукции под первым экраном */
+.prod-strip{background:#fff;border-bottom:1px solid var(--line)}
+.ps-g{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+.ps{display:flex;align-items:center;gap:12px;padding:18px 14px;text-decoration:none;color:var(--ink);border-left:1px solid var(--line);transition:background .2s}
+.ps:first-child{border-left:0;padding-left:0}.ps:hover{background:#faf7f3}.ps:hover b{color:var(--brand)}
+.ps i{flex:none;width:58px;height:58px;border-radius:12px;overflow:hidden;background:#f3f0ec}.ps i img{width:100%;height:100%;object-fit:cover;display:block}
+.ps b{display:block;font-size:16px;line-height:1.2}.ps small{display:block;font-size:13px;color:var(--mute);margin-top:2px}.ps em{display:block;font-style:normal;font-weight:700;font-size:14px;color:var(--brand);margin-top:3px}
+@media(max-width:1100px){.ps-g{grid-template-columns:repeat(3,1fr)}.ps:nth-child(4){border-left:0;padding-left:0}.ps:nth-child(n+4){border-top:1px solid var(--line)}}
+@media(max-width:640px){.ps-g{grid-template-columns:1fr 1fr}.ps,.ps:nth-child(4){border-left:0;padding:12px 8px 12px 0}.ps:nth-child(even){border-left:1px solid var(--line);padding-left:12px}.ps:nth-child(n+3){border-top:1px solid var(--line)}.ps i{width:46px;height:46px}.ps b{font-size:15px}.ps small{display:none}}
+.why-sec+.stats{background:none;border:0}.why-sec+.stats .stats-in{padding-bottom:56px}
+@media(min-width:1361px){.menu a{padding:8px 6px;font-size:14.5px}.menu{gap:0}}
