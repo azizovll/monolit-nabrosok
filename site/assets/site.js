@@ -25,7 +25,7 @@
   var hb = $('.hero-bg img'), hc = $('.hero .price-card'), hero = $('.hero');
   function placeHero() {
     if (!hb || !hc) return;
-    var H = hero.getBoundingClientRect(), B = hb.parentNode.getBoundingClientRect(), C = hc.getBoundingClientRect(), s, x, y;
+    var H = hero.getBoundingClientRect(), B = hb.closest(".hero-bg").getBoundingClientRect(), C = hc.getBoundingClientRect(), s, x, y;
     var over = C.top < B.bottom && C.left > B.left;   // карточка лежит поверх фото (компьютер, планшет)
     if (over) {
       s = Math.max(B.height / 860, (H.right - B.left) / 1280 * .78, .6); s = Math.min(s, (C.width - 24) / 333);
@@ -33,7 +33,9 @@
       x = (C.left + C.width / 2) - B.left - 621 * s; y = (C.top + C.height / 2) - B.top - 267 * s;
       y = Math.min(0, Math.max(B.height - 860 * s, y));
     } else { s = Math.max(B.height / 860, B.width / 440); x = 0; y = 0; }   // телефон: только левый стенд
-    hb.style.cssText = 'position:absolute;max-width:none;object-fit:fill;width:' + 1280 * s + 'px;height:' + 860 * s + 'px;left:' + x + 'px;top:' + y + 'px';
+    var f = Math.round(1280 * s * .2), gl = x > 0, gr = x + 1280 * s < B.width - 1;   // края фото растворяются в тёмном фоне
+    var m = gl || gr ? 'linear-gradient(90deg,' + (gl ? 'transparent,#000 ' + f + 'px' : '#000') + ',' + (gr ? '#000 calc(100% - ' + f + 'px),transparent' : '#000') + ')' : 'none';
+  hb.style.cssText = '-webkit-mask-image:' + m + ';mask-image:' + m + ';position:absolute;max-width:none;object-fit:fill;width:' + 1280 * s + 'px;height:' + 860 * s + 'px;left:' + x + 'px;top:' + y + 'px';
   }
   if (hb) { if (hb.complete) placeHero(); hb.addEventListener('load', placeHero); addEventListener('resize', placeHero); if (document.fonts) document.fonts.ready.then(placeHero); }
   var mbar = $('.mbar'), lastY = scrollY;   // панель внизу: прячем при прокрутке вниз, показываем при прокрутке вверх и у конца страницы
