@@ -50,8 +50,7 @@ $draft = setting('noindex', '1') === '1';
       <div class="menu-call"><a class="btn btn-line" href="tel:<?= e(setting('phone_tel')) ?>" data-goal="phone">Позвонить</a><a class="btn btn-brand" href="<?= e(url('raschet/')) ?>">Рассчитать</a></div>
     </nav>
     <div class="hdr-r">
-      <a class="hdr-phone" href="tel:<?= e($tel) ?>" data-goal="phone"><b><?= e(setting('phone')) ?></b><small><i></i><?= e(setting('hours')) ?></small></a>
-      <?php if ($max): ?><a class="btn btn-max btn-sm" href="<?= e($max) ?>" target="_blank" rel="noopener" data-goal="max">MAX</a><?php endif; ?>
+      <div class="hdr-phone"><a href="tel:<?= e($tel) ?>" data-goal="phone"><b><?= e(setting('phone')) ?></b></a><small><i></i><?= e(setting('hours')) ?><?php if ($max): ?> · <a class="hdr-max" href="<?= e($max) ?>" target="_blank" rel="noopener" data-goal="max">MAX</a><?php endif; ?></small></div>
       <a class="btn btn-brand btn-sm hdr-cta" href="<?= e(url('raschet/')) ?>">Рассчитать</a>
       <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Меню"><span></span></button>
     </div>

@@ -37,7 +37,7 @@ p{margin:0 0 12px}
 .btn-white{background:#fff;color:var(--ink)}
 .btn-ghost{border-color:rgba(255,255,255,.5);color:#fff;background:transparent}
 .btn-line{border-color:var(--ink);color:var(--ink);background:transparent}.btn-line:hover{background:var(--ink);color:#fff}
-.btn-max{background:var(--max);color:#fff}
+.btn-max{background:#fff;color:var(--max);border-color:var(--max)}
 .btn-sm{padding:10px 15px;font-size:14px;border-radius:10px}
 .btn-wide{width:100%}
 .btn-brand::after,.btn-white::after{content:"";position:absolute;inset:0 auto 0 -60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);z-index:-1;opacity:0}
@@ -742,3 +742,7 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
 .gal.works{grid-template-columns:repeat(3,1fr);grid-auto-rows:210px}
 .gal.works figure:first-child{grid-column:span 2;grid-row:span 2}.gal.works figure:nth-child(2){grid-row:span 2}
 @media(max-width:900px){.gal.works{grid-template-columns:1fr 1fr;grid-auto-rows:140px}.gal.works figure:first-child{grid-column:span 2}.gal.works figure:last-child{grid-column:span 2}}
+
+/* MAX в шапке: тихая ссылка под телефоном, не кнопка */
+.hdr-phone a{text-decoration:none;color:var(--ink)}
+.hdr-phone .hdr-max{color:var(--max);font-weight:700;text-decoration:none}.hdr-phone .hdr-max:hover{text-decoration:underline}
