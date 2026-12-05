@@ -1,6 +1,6 @@
 <?php $tel = setting('phone_tel'); ?>
 <section class="hero">
-  <div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="<?= e(asset('assets/img/hero-stendy.webp')) ?>"><img src="<?= e(asset('assets/img/hero-stendy.jpg')) ?>" alt="" width="1280" height="592" fetchpriority="high"></picture></div>
+  <div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="<?= e(asset('assets/img/hero-stendy.webp')) ?>"><img src="<?= e(asset('assets/img/hero-stendy.jpg')) ?>" alt="" width="1280" height="640" fetchpriority="high"></picture></div>
   <div class="wrap hero-in">
     <div>
       <p class="hero-k">Свой завод в Пскове, больше 20 лет</p>
