@@ -129,6 +129,18 @@
   </div>
 </section>
 
+<section class="sec works-sec">
+  <div class="wrap">
+    <h2>Наши работы</h2>
+    <p class="lead">Дорожки и площадки из нашей плитки у клиентов в Пскове и области.</p>
+    <div class="gal works">
+      <?php foreach ([['rabota-1', 'Площадка под навесом, «Новый город» серый с красным'], ['rabota-2', 'Отмостка вдоль дома, «Новый город» чёрный'], ['rabota-3', 'Серый с красным, вид у забора'], ['rabota-4', 'Дорожка с бордюром, «Новый город» чёрный'], ['rabota-5', 'Площадка во дворе, серый с красным']] as [$f, $alt]): ?>
+        <figure><picture><source type="image/webp" srcset="<?= e(asset("assets/img/$f.webp")) ?>"><img src="<?= e(asset("assets/img/$f.jpg")) ?>" alt="<?= e($alt) ?>" loading="lazy"></picture></figure>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
 <section class="sec yard">
   <div class="wrap">
     <h2>Приезжайте и выберите цвет вживую</h2>

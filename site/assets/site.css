@@ -736,3 +736,9 @@ a,button,label,summary,input,select,[role=tab]{touch-action:manipulation;-webkit
 .cert-big img{display:block;width:100%;height:auto}
 .cert-note{font-size:13px;color:var(--mute);margin:10px 16px 16px}
 @media(max-width:900px){.hero-cert{margin-top:26px;gap:14px}.hero-cert-p button{width:62px}.hero-cert b{font-size:16px}.hero-cert span{font-size:13.5px}}
+
+/* наши работы */
+.works-sec{background:#fff}.works-sec+.yard{padding-top:16px}
+.gal.works{grid-template-columns:repeat(3,1fr);grid-auto-rows:210px}
+.gal.works figure:first-child{grid-column:span 2;grid-row:span 2}.gal.works figure:nth-child(2){grid-row:span 2}
+@media(max-width:900px){.gal.works{grid-template-columns:1fr 1fr;grid-auto-rows:140px}.gal.works figure:first-child{grid-column:span 2}.gal.works figure:last-child{grid-column:span 2}}

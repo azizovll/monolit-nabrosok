@@ -309,7 +309,7 @@ function car(x, z) {
   const c = new THREE.Shape(); c.moveTo(1.0, .92); c.quadraticCurveTo(.45, 1.3, .15, 1.4); c.lineTo(-.95, 1.43); c.quadraticCurveTo(-1.35, 1.36, -1.62, .97); c.lineTo(1.0, .92);
   const cg = new THREE.ExtrudeGeometry(c, { depth: 1.36, bevelEnabled: true, bevelThickness: .06, bevelSize: .05, bevelSegments: 3, curveSegments: 16 }); cg.translate(0, 0, -.68); g.add(mesh(cg, HM.glass));
   g.add(box(1.12, .045, 1.38, paint, -.4, 1.47, 0));
-  const tg = new THREE.CylinderGeometry(.34, .34, .24, 24); tg.rotateZ(Math.PI / 2); const rg = new THREE.CylinderGeometry(.21, .21, .25, 20); rg.rotateZ(Math.PI / 2);
+  const tg = new THREE.CylinderGeometry(.34, .34, .24, 24); tg.rotateX(Math.PI / 2); const rg = new THREE.CylinderGeometry(.21, .21, .25, 20); rg.rotateX(Math.PI / 2);
   for (const [wx, wz] of [[-1.38, .82], [1.38, .82], [-1.38, -.82], [1.38, -.82]]) { const t = mesh(tg, rubber), r = mesh(rg, alloy); t.position.set(wx, WY, wz); r.position.set(wx, WY, wz); g.add(t, r); }
   g.rotation.y = Math.PI / 2; g.position.set(x, 0, z); return mergeStatic(g);
 }
