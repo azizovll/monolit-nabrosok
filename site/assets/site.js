@@ -21,6 +21,8 @@
   var hdr = $('.hdr'), burger = $('.burger'), menu = $('#menu');
   function onScroll() { if (hdr) hdr.classList.toggle('sc', scrollY > 10); }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  var mbar = $('.mbar'), lastY = scrollY;   // панель внизу: прячем при прокрутке вниз, показываем при прокрутке вверх и у конца страницы
+  if (mbar) addEventListener('scroll', function () { var y = scrollY, d = y - lastY; if (Math.abs(d) < 8) return; mbar.classList.toggle('down', d > 0 && y > 200 && y + innerHeight < document.documentElement.scrollHeight - 80); lastY = y; }, { passive: true });
   if (burger) burger.addEventListener('click', function () {
     var open = burger.getAttribute('aria-expanded') !== 'true';
     document.documentElement.style.setProperty('--hh', hdr.getBoundingClientRect().bottom + 'px');
