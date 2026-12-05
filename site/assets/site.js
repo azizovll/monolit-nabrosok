@@ -69,6 +69,18 @@
   });
   if (dlg) dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
+  /* сертификаты: просмотр на главной */
+  var cd = $('#cert');
+  function showCert(i) {
+    var c = window.MW_CERTS[i], img = $('[data-cert-big] img', cd); img.src = c.src; img.alt = c.alt; $('[data-cert-big]', cd).href = c.src;
+    $$('[data-cert-go]', cd).forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-cert-go') === i); });
+  }
+  if (cd && window.MW_CERTS) {
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-cert]'); if (b) { showCert(+b.getAttribute('data-cert')); cd.showModal ? cd.showModal() : cd.setAttribute('open', ''); goal('cert_open'); } });
+    document.addEventListener('keydown', function (e) { var b = e.target.closest && e.target.closest('[data-cert][role=button]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } });
+    cd.addEventListener('click', function (e) { var g = e.target.closest('[data-cert-go]'); if (g) showCert(+g.getAttribute('data-cert-go')); if (e.target === cd || e.target.closest('[data-cert-close]')) cd.close(); });
+  }
+
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
     var err = $('[data-err]', dlg), digits = form.phone.value.replace(/\D/g, '');

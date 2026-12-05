@@ -10,9 +10,10 @@
         <a class="btn btn-brand" href="<?= e(url('raschet/')) ?>">Рассчитать стоимость</a>
         <a class="btn btn-ghost" href="tel:<?= e($tel) ?>" data-goal="phone">Позвонить</a>
       </div>
-      <ul class="chips">
-        <li>Плитка по ГОСТ 17608-2017</li><li>Образцы всех цветов на площадке</li><li>Доставка и выгрузка манипулятором</li>
-      </ul>
+      <div class="hero-cert">
+        <div class="hero-cert-p"><button type="button" data-cert="0" aria-label="Сертификат на брусчатку"><picture><source type="image/webp" srcset="<?= e(asset('assets/img/sert-bruschatka-mini.webp')) ?>"><img src="<?= e(asset('assets/img/sert-bruschatka-mini.jpg')) ?>" alt="" width="180" height="255"></picture></button><button type="button" data-cert="1" aria-label="Сертификат на бордюры"><picture><source type="image/webp" srcset="<?= e(asset('assets/img/sert-bordyury-mini.webp')) ?>"><img src="<?= e(asset('assets/img/sert-bordyury-mini.jpg')) ?>" alt="" width="180" height="255"></picture></button></div>
+        <div><b>Продукция сертифицирована</b><span>Брусчатка по ГОСТ 17608-2017, бордюры по ГОСТ 32961-2014. Сертификаты действуют до 2030 года.</span><button type="button" class="hero-cert-l" data-cert="0">Посмотреть сертификаты</button></div>
+      </div>
     </div>
     <div class="price-card">
       <div class="body">
@@ -103,7 +104,7 @@
 <section class="sec why-sec">
   <div class="wrap why">
     <div class="why-pic"><picture><source type="image/webp" srcset="<?= e(url('assets/img/foto-7.webp')) ?>"><img src="<?= e(url('assets/img/foto-7.jpg')) ?>" alt="Производство Монолит-Вест" width="800" height="524" loading="lazy"></picture>
-      <div class="cert"><b>Сертифицированная продукция</b><small>Один из двух сертифицированных производителей в области</small></div></div>
+      <div class="cert" data-cert="0" role="button" tabindex="0"><b>Сертифицированная продукция</b><small>Один из двух сертифицированных производителей в области</small></div></div>
     <div>
       <h2>Покупаете у завода, а не у перекупщика</h2>
       <div class="feat">
@@ -144,3 +145,11 @@
 
 <?= render('site/_faq', ['faq' => $faq]) ?>
 <?= render('site/_cta', []) ?>
+
+<dialog class="modal cert-modal" id="cert" aria-label="Сертификаты соответствия">
+  <button type="button" class="modal-x" data-cert-close aria-label="Закрыть">×</button>
+  <div class="cert-tabs"><button type="button" data-cert-go="0">Брусчатка · ГОСТ 17608-2017</button><button type="button" data-cert-go="1">Бордюры · ГОСТ 32961-2014</button></div>
+  <a class="cert-big" data-cert-big target="_blank" rel="noopener"><img alt="" width="1100" height="1557"></a>
+  <p class="cert-note">Сертификаты соответствия, действуют до 2030 года. Нажмите на документ, чтобы открыть его крупно.</p>
+</dialog>
+<script>window.MW_CERTS=[{src:<?= json_encode(asset('assets/img/sert-bruschatka.jpg')) ?>,alt:"Сертификат соответствия на тротуарные плиты, ГОСТ 17608-2017"},{src:<?= json_encode(asset('assets/img/sert-bordyury.jpg')) ?>,alt:"Сертификат соответствия на бортовые камни, ГОСТ 32961-2014"}];</script>
