@@ -76,10 +76,17 @@ function page_zhbi_index() {
     ]);
 }
 
+/* товары, которые показываем ещё и в соседнем разделе: опорная плита КН10 ставится под люк, Николай просил её и в «Люках» */
+const ALSO_IN = ['luki' => ['plita-opornaya-kn10']];
+
 function page_zhbi_cat(string $slug) {
     $c = cat_by_slug($slug);
     if (!$c || $c['kind'] !== 'zhbi') return false;
     $items = products_in((int)$c['id']);
+    foreach (ALSO_IN[$slug] ?? [] as $s) {   // товар из другого раздела, ссылка ведёт на его родную карточку
+        $x = row('SELECT * FROM products WHERE slug = ? AND visible = 1', [$s]);
+        if ($x) { product_prepare($x); $items[] = $x; }
+    }
     // группы в понятном порядке, внутри по маркировке с учётом чисел (КС-7, КС-8, КС-10...)
     $order = ['Сквозные', 'Дренажные', 'С отверстиями для труб', 'Днища', 'Плиты перекрытия', 'Опорные плиты и кольца', 'Полимерные', 'Чугунные'];
     usort($items, fn($a, $b) => [array_search($a['subgroup'], $order) === false ? 99 : array_search($a['subgroup'], $order), $a['sort'] ? 0 : 1] <=> [array_search($b['subgroup'], $order) === false ? 99 : array_search($b['subgroup'], $order), $b['sort'] ? 0 : 1] ?: strnatcmp($a['name'], $b['name']));

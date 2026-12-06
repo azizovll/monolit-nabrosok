@@ -1,6 +1,6 @@
 <?php
 $nav = [
-    'bruschatka/' => 'Брусчатка', 'zhbi/bordyury/' => 'Бордюры', 'zhbi/kolca/' => 'Кольца', 'zhbi/' => 'ЖБИ',
+    'bruschatka/' => 'Брусчатка', 'zhbi/bordyury/' => 'Бордюры', 'zhbi/kolca/' => 'Кольца', 'zhbi/luki/' => 'Люки', 'zhbi/' => 'ЖБИ',
     'gazonnaya-reshetka/' => 'Газонная решётка', '3d/' => 'Примерочная', 'kontakty/' => 'Контакты',
 ];
 $cur = ltrim($path, '/');
