@@ -16,6 +16,8 @@ AddDefaultCharset UTF-8
   RewriteRule ^(app|data)(/|$) - [F,L]
   # архив старого сайта на WordPress (после переезда в корень) закрыт от веба
   RewriteRule ^old-wp- - [F,L]
+  # в папках с картинками и статикой PHP не исполняется (на случай, если туда попадёт чужой файл)
+  RewriteRule ^(uploads|assets|vendor|3d-assets)/.*\.(php\d?|phtml|phar)$ - [F,L,NC]
   RewriteRule (^|/)\. - [F,L]
 
   # существующие файлы (картинки, стили, скрипты) отдаёт сам Apache
@@ -62,4 +64,8 @@ AddDefaultCharset UTF-8
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Strict-Transport-Security "max-age=15552000"
+  Header always set Permissions-Policy "camera=(), microphone=(), payment=(), usb=()"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
 </IfModule>

@@ -64,6 +64,10 @@ function slugify(string $s): string {
 
 function now(): string { return date('Y-m-d H:i:s'); }
 
+/* картинка проекта из 3D. Расширение .dat: nginx на Beget сам отдаёт .jpg/.png/.txt/.zip мимо .htaccess,
+   поэтому файлы в data/ с такими расширениями были бы открыты. .dat уходит в Apache, а он закрывает data/ */
+function lead_shot_file(int $id): string { return DATA_DIR . '/leads/' . $id . '.jpg.dat'; }
+
 function client_ip(): string { return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'; }
 
 function is_post(): bool { return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'; }

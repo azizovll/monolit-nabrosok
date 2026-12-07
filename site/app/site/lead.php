@@ -57,7 +57,7 @@ function lead_handle(): void {
         $bin = base64_decode(substr($shot, 23), true);
         if ($bin !== false && @getimagesizefromstring($bin)) {
             if (!is_dir(DATA_DIR . '/leads')) @mkdir(DATA_DIR . '/leads', 0775, true);
-            @file_put_contents(DATA_DIR . '/leads/' . $id . '.jpg', $bin);
+            @file_put_contents(lead_shot_file($id), $bin);
             $payload['image'] = 'есть, смотрите в админке';
             update('leads', ['payload' => jenc($payload)], 'id = ?', [$id]);
         }

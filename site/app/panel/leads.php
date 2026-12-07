@@ -34,7 +34,7 @@ function lead_view(int $id): void {
 }
 
 function lead_shot(int $id): void {
-    $f = DATA_DIR . '/leads/' . $id . '.jpg';
+    $f = lead_shot_file($id);
     if (!is_file($f)) { panel_404(); return; }
     header('Content-Type: image/jpeg');
     header('Content-Length: ' . filesize($f));
