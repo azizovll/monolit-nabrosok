@@ -73,7 +73,9 @@ function site_not_found(string $uri): void {
     $r = row('SELECT * FROM redirects WHERE from_path IN (?, ?)', [$p, rtrim($p, '/')]);
     if ($r) {
         q('UPDATE redirects SET hits = hits + 1 WHERE from_path = ?', [$r['from_path']]);
-        header('Location: ' . url($r['to_path']), true, (int)$r['code']);
+        $qs = (string)($_SERVER['QUERY_STRING'] ?? '');   // метки рекламы (utm, yclid) должны дойти до новой страницы
+        $to = url($r['to_path']);
+        header('Location: ' . $to . ($qs !== '' ? (str_contains($to, '?') ? '&' : '?') . $qs : ''), true, (int)$r['code']);
         exit;
     }
     http_response_code(404);
