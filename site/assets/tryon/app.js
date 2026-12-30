@@ -613,28 +613,48 @@ function planLook(on) {
 /* ---------- небо HDRI ---------- */
 const pmrem = new THREE.PMREMGenerator(renderer);   // небо не задерживает старт: участок виден сразу, небо подгружается следом
 const SUN0 = new THREE.Vector3(18, 26, 22); let skyReady = false;
+/* Айфоны не умеют сглаживать 32-битные текстуры (нет OES_texture_float_linear): такое небо читается чёрным, и свет от него тоже.
+   Поэтому на видеокарту небо уходит в 16 битах, их сглаживание есть в WebGL2 везде. */
+function skyToHalf(tex) {
+  const src = tex.image.data, out = new Uint16Array(src.length);
+  for (let i = 0; i < src.length; i++) out[i] = THREE.DataUtils.toHalfFloat(Math.min(src[i], 65504));
+  tex.image.data = out; tex.type = THREE.HalfFloatType; tex.needsUpdate = true;
+}
+/* Проба: слева само небо, справа белый щит, освещённый только небом. Если хоть одна половина чёрная, небо на этом устройстве не построилось. */
+function skyWorks(tex, env) {
+  const N = 16, rt = new THREE.WebGLRenderTarget(N, N), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, .1, 10), px = new Uint8Array(N * N * 4);
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(4, 8), new THREE.MeshStandardMaterial({ color: '#fff', roughness: 1 })); card.position.set(2, 0, -2); sc.add(card);
+  sc.background = tex; sc.environment = env; cam.rotation.x = .3;
+  try { renderer.setRenderTarget(rt); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, N, N, px); }
+  finally { renderer.setRenderTarget(null); rt.dispose(); card.geometry.dispose(); card.material.dispose(); }
+  const lum = x0 => { let q = 0; for (let y = 0; y < N; y++) for (let x = x0; x < x0 + 6; x++) { const i = (y * N + x) * 4; q += px[i] + px[i + 1] + px[i + 2]; } return q / (N * 6 * 3); };
+  return lum(0) > 8 && lum(10) > 8;
+}
 new RGBELoader().setDataType(THREE.FloatType).load(ASSET + 'sky.hdr', tex => {
   const { data, width: W, height: H } = tex.image, C = data.length / (W * H);
   let best = -1, bi = 0; for (let y = 0; y < H / 2; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * C, l = data[i] * .2126 + data[i + 1] * .7152 + data[i + 2] * .0722; if (l > best) { best = l; bi = y * W + x; } }
   const row = Math.floor(bi / W), u = (bi % W + .5) / W, v = 1 - (row + .5) / H, phi = (u - .5) * Math.PI * 2, el = Math.min(1, Math.max(.5, (v - .5) * Math.PI)), want = Math.atan2(.78, .62);
+  let env = null, ok = false;
+  try { skyToHalf(tex); tex.mapping = THREE.EquirectangularReflectionMapping; env = pmrem.fromEquirectangular(tex); ok = skyWorks(tex, env.texture); } catch (e) { console.warn('3D: ошибка при построении неба', e); }
+  if (!ok) { console.warn('3D: небо не построилось, оставлен светлый фон и обычный свет'); if (env) env.dispose(); tex.dispose(); setLight(light); return; }
   scene.environmentRotation.y = scene.backgroundRotation.y = phi - want;
   SUN0.set(Math.cos(el) * Math.cos(want), Math.sin(el), Math.cos(el) * Math.sin(want)).multiplyScalar(60);
   let R = 0, Gc = 0, B = 0, n = 0; for (let y = Math.floor(H * .46); y < Math.floor(H * .495); y++) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * C; if (data[i] > 4) continue; R += data[i]; Gc += data[i + 1]; B += data[i + 2]; n++; }
   if (n) scene.fog.color.setRGB(R / n, Gc / n, B / n, THREE.LinearSRGBColorSpace);
-  tex.mapping = THREE.EquirectangularReflectionMapping; scene.background = tex; scene.environment = pmrem.fromEquirectangular(tex).texture;
+  scene.background = tex; scene.environment = env.texture;
   skyReady = true; setLight(light); redraw();
-}, undefined, () => {});
+}, undefined, () => setLight(light));   // файл неба не загрузился: светлый фон и обычный свет
 
 /* освещение: солнце, пасмурно, вечер */
 const LIGHTS = { day: 'Солнце', cloud: 'Пасмурно', eve: 'Вечер' };
 let light = 'day';
-function setLight(k) {
+function setLight(k) {   // hemi без неба подобран так, чтобы дом и участок были такими же светлыми, как с небом
   light = k; const sky = skyReady;
   const el = Math.atan2(SUN0.y, Math.hypot(SUN0.x, SUN0.z)), az = Math.atan2(SUN0.z, SUN0.x);
   const at = e => sun.position.set(Math.cos(e) * Math.cos(az), Math.sin(e), Math.cos(e) * Math.sin(az)).multiplyScalar(60);
-  if (k === 'day') { at(el); sun.color.set('#fff0db'); sun.intensity = 2.7; scene.environmentIntensity = .95; scene.backgroundIntensity = 1.05; renderer.toneMappingExposure = .9; hemi.intensity = sky ? .12 : 1.1; }
-  if (k === 'cloud') { at(el); sun.color.set('#eef2f6'); sun.intensity = .45; scene.environmentIntensity = 1.35; scene.backgroundIntensity = .75; renderer.toneMappingExposure = 1; hemi.intensity = sky ? .55 : 1.6; }
-  if (k === 'eve') { at(.22); sun.color.set('#ffb36b'); sun.intensity = 2.6; scene.environmentIntensity = .6; scene.backgroundIntensity = .6; renderer.toneMappingExposure = 1.05; hemi.intensity = sky ? .08 : .6; }
+  if (k === 'day') { at(el); sun.color.set('#fff0db'); sun.intensity = 2.7; scene.environmentIntensity = .95; scene.backgroundIntensity = 1.05; renderer.toneMappingExposure = .9; hemi.intensity = sky ? .12 : 2.8; }
+  if (k === 'cloud') { at(el); sun.color.set('#eef2f6'); sun.intensity = .45; scene.environmentIntensity = 1.35; scene.backgroundIntensity = .75; renderer.toneMappingExposure = 1; hemi.intensity = sky ? .55 : 4.2; }
+  if (k === 'eve') { at(.22); sun.color.set('#ffb36b'); sun.intensity = 2.6; scene.environmentIntensity = .6; scene.backgroundIntensity = .6; renderer.toneMappingExposure = 1.05; hemi.intensity = sky ? .08 : 1.2; }
   GU.uLamp.value = k === 'eve' ? .55 : 0; GU.uDay.value = k === 'eve' ? .25 : k === 'cloud' ? .8 : 1;   // вечером в окнах горит свет
   sun.target.position.set(0, 0, 0); $$('[data-light]').forEach(b => b.textContent = LIGHTS[k]); redraw();
 }
